@@ -1907,7 +1907,7 @@ def check_tv_v2():
         for episode in data:
             show_tmdb_id = ((episode.get('show') or {}).get('ids') or {}).get('tmdb')
             if show_tmdb_id and show_tmdb_id in id_list:
-                db_item = next(item for item in db_data if item.get("id") == show_tmdb_id)
+                db_item = next(item for item in db_data if item.get("id") == show_tmdb_id and item.get("media_type") == "tv")
                 airstamp = ""
                 try:
                     airstamp = datetime.fromisoformat(episode.get("first_aired")).isoformat()
@@ -3097,7 +3097,7 @@ def make_calendar():
             for episode in all_episodes:
                 show_tmdb_id = ((episode.get('show') or {}).get('ids') or {}).get('tmdb')
                 if show_tmdb_id and show_tmdb_id in id_list:
-                    db_item = next(item for item in db_data if item.get("id") == show_tmdb_id)
+                    db_item = next(item for item in db_data if item.get("id") == show_tmdb_id and item.get("media_type") == "tv")
                     if db_item:
                         airstamp = ""
                         try:
