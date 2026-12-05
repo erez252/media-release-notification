@@ -2577,7 +2577,21 @@ def get_tv_episodes(trakt_id):
             headers=trakt_header
         )
         seasons = response.json()
+        formated_seasons = []
         for season in seasons:
+            formated_seasons.append({
+                "ids": seasons.get("ids"),
+                "title": seasons.get("title"),
+                "images": seasons.get("images"),
+                "number": seasons.get("number"),
+                "rating": seasons.get("rating"),
+                "network": seasons.get("network"),
+                "overview": seasons.get("overview"),
+                "first_aired": seasons.get("first_aired"),
+                "episode_count": seasons.get("episode_count"),
+                "total_runtime": seasons.get("total_runtime"),
+                "aired_episodes": seasons.get("aired_episodes"),
+            })
             for ep in season.get("episodes"):
                 try:
                     first_aired = datetime.fromisoformat(ep.get('first_aired'))
@@ -2603,11 +2617,11 @@ def get_tv_episodes(trakt_id):
                         "url": f"https://app.trakt.tv/shows/{trakt_id}?view=episode&season={ep.get('season')}&episode={ep.get('number')}",
                         "trakt_id": (ep.get('ids') or {}).get('trakt') or None,
                         "tvdb_id": (ep.get('ids') or {}).get('tvdb') or None,
-                        "imdb_id": (ep.get('ids') or {}).get('tvdb') or None,
+                        "imdb_id": (ep.get('ids') or {}).get('imdb') or None,
                     })
                 except:
                     continue
-        return episodes
+        return {"episodes": episodes, "seasons": formated_seasons}
     except:
         return []
 
@@ -2634,8 +2648,11 @@ def get_tv_info():
                     trakt_id = ((trakt_data[0].get("show") or {}).get("ids") or {}).get("trakt")
             
             if trakt_id:
-                episodes = get_tv_episodes(trakt_id)
+                episodes_data = get_tv_episodes(trakt_id)
+                episodes = episodes_data.get("episodes")
+                seasons_data = episodes_data.get("seasons")
                 show["episodes"] = episodes or None
+                show["seasons_data"] = seasons_data or None
                 trakt_data = get_trakt_data(trakt_id, "tv")
                 if trakt_data:
                     show.update(trakt_data)
@@ -2824,6 +2841,7 @@ def get_tv_info():
         if show.get("imdb_id"):
             show["stremio_link"]= f"stremio://detail/series/{show.get("imdb_id")}"
         t1.join()
+        
         return jsonify(show), 200
     except Exception as e:
         return jsonify({"success": False, "message": f"{e}"}), 500
