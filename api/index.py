@@ -2580,17 +2580,17 @@ def get_tv_episodes(trakt_id):
         formated_seasons = []
         for season in seasons:
             formated_seasons.append({
-                "ids": seasons.get("ids"),
-                "title": seasons.get("title"),
-                "images": seasons.get("images"),
-                "number": seasons.get("number"),
-                "rating": seasons.get("rating"),
-                "network": seasons.get("network"),
-                "overview": seasons.get("overview"),
-                "first_aired": seasons.get("first_aired"),
-                "episode_count": seasons.get("episode_count"),
-                "total_runtime": seasons.get("total_runtime"),
-                "aired_episodes": seasons.get("aired_episodes"),
+                "ids": season.get("ids"),
+                "title": season.get("title"),
+                "images": season.get("images"),
+                "number": season.get("number"),
+                "rating": season.get("rating"),
+                "network": season.get("network"),
+                "overview": season.get("overview"),
+                "first_aired": season.get("first_aired"),
+                "episode_count": season.get("episode_count"),
+                "total_runtime": season.get("total_runtime"),
+                "aired_episodes": season.get("aired_episodes"),
             })
             for ep in season.get("episodes"):
                 try:
