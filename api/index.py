@@ -3025,13 +3025,14 @@ def get_game_info():
             external_games_formated = []
             for dates in external_games.values():
                 first_release_date = None
-                if dates[0].get('game').get('first_release_date'):
-                    first_release_date = datetime.fromtimestamp(dates[0].get('game').get('first_release_date')).date().isoformat()
+                external_games_formated_game = dates[0].get('game')
+                if external_games_formated_game.get('first_release_date'):
+                    first_release_date = datetime.fromtimestamp(external_games_formated_game.get('first_release_date')).date().isoformat()
                 external_games_formated.append({
-                    'name': dates[0].get('game').get('name'),
-                    'game_type': dates[0].get('game').get('game_type').get('id'), 
-                    'id': dates[0].get('game').get('id'),
-                    'cover': dates[0].get('game').get('cover').get('image_id'),
+                    'name': external_games_formated_game.get('name'),
+                    'game_type': (external_games_formated_game.get('game_type') or {}).get('id'), 
+                    'id': external_games_formated_game.get('id'),
+                    'cover': (external_games_formated_game.get('cover') or {}).get('image_id'),
                     'first_release_date': first_release_date,
                 })
         game["updates"] = external_games_formated
