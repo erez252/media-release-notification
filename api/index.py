@@ -3301,11 +3301,18 @@ def make_calendar():
             data = response.json()
     
             unique_games = {}
+            unique_games_platforms = {}
+            
             for entry in data:
                 g_id = entry['game']['id']
                 if g_id not in unique_games:
                     unique_games[g_id] = entry
-    
+                
+                if g_id not in unique_games_platforms:
+                    unique_games_platforms[g_id] = []
+                
+                unique_games_platforms[g_id].append(entry.get('platform').get('abbreviation'))       
+            
             final_list = list(unique_games.values())
     
             for game in final_list:
@@ -3316,7 +3323,8 @@ def make_calendar():
                 ]
                 matched_db_id = next((candidate_id for candidate_id in candidate_ids if candidate_id in game_id_list), None)
                 db_item = next(_ for _ in db_data if _.get("media_type") == "game" and _.get("id") == matched_db_id)
-                platforms = [platform.get("abbreviation") for platform in (game.get("game") or {}).get('platforms') or []]
+                # platforms = [platform.get("abbreviation") for platform in (game.get("game") or {}).get('platforms') or []]
+                platforms = unique_games_platforms.get((game.get("game") or {}).get("id"))
                 involved = game.get("game", {}).get("involved_companies") or []
                 developer = [item.get("company", {}).get("name", "") for item in involved if item.get("developer")]
                 developer = developer[0] if developer else ""
