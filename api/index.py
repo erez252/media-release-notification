@@ -3015,6 +3015,7 @@ def get_game_info():
         ).json()
             
         external_games = {}
+        external_games_formated = None
         if release_dates:
             for date in release_dates:
                 if date.get("game").get("id") not in external_games:
