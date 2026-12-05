@@ -1321,7 +1321,7 @@ def get_trakt_data(trakt_id, media_type):
                 if website == "trakt":
                     formatted_ratings.append({
                         "review_count": rating.get('votes'),
-                        "link": f"https://app.trakt.tv/{"movies" if media_type == "movie" else "shows"}/{trakt_id}&view=ratings",
+                        "link": f"https://app.trakt.tv/{"movies" if media_type == "movie" else "shows"}/{trakt_id}",
                         "review_count_unit": "user rating",
                         "score": f"{round(rating.get('rating'), 1)}/10",
                         "score_method": "Trakt.tv score",
@@ -3008,6 +3008,32 @@ def get_game_info():
             time_to_beat = time_to_beat_data[0]
             game["time_to_beat"] = {"hastily": time_to_beat.get("hastily"), "normally": time_to_beat.get("normally"), "completely": time_to_beat.get("completely")}
         
+        release_dates = requests.post(
+                "https://api.igdb.com/v4/release_dates",
+                headers=igdb_headers,
+                data=f"fields game.name,game.game_type.type,game.cover.image_id,game.first_release_date; where (id = {game_id} | game.parent_game = {game_id}) & game.game_type = 14; limit 500;",
+        ).json()
+            
+        external_games = {}
+        if release_dates:
+            for date in release_dates:
+                if date.get("game").get("id") not in external_games:
+                    external_games[date.get("game").get("id")] = []
+                external_games[date.get("game").get("id")].append(date)
+                
+            external_games_formated = []
+            for dates in external_games.values():
+                first_release_date = None
+                if dates[0].get('game').get('first_release_date'):
+                    first_release_date = datetime.fromtimestamp(dates[0].get('game').get('first_release_date')).date().isoformat()
+                external_games_formated.append({
+                    'name': dates[0].get('game').get('name'),
+                    'game_type': dates[0].get('game').get('game_type').get('id'), 
+                    'id': dates[0].get('game').get('id'),
+                    'cover': dates[0].get('game').get('cover').get('image_id'),
+                    'first_release_date': first_release_date,
+                })
+        game["updates"] = external_games_formated
         return jsonify(game), 200
     except Exception as e:
         return jsonify({"success": False, "message": f"{e}"}), 500
