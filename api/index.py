@@ -3324,16 +3324,21 @@ def make_calendar():
                 matched_db_id = next((candidate_id for candidate_id in candidate_ids if candidate_id in game_id_list), None)
                 db_item = next(_ for _ in db_data if _.get("media_type") == "game" and _.get("id") == matched_db_id)
                 # platforms = [platform.get("abbreviation") for platform in (game.get("game") or {}).get('platforms') or []]
-                platforms = unique_games_platforms.get((game.get("game") or {}).get("id"))
+                platforms = sorted(list(set(unique_games_platforms.get((game.get("game") or {}).get("id")))))
+                main_platforms = sorted([platform.get("abbreviation") for platform in (game.get("game") or {}).get('platforms') or []])
                 involved = game.get("game", {}).get("involved_companies") or []
                 developer = [item.get("company", {}).get("name", "") for item in involved if item.get("developer")]
                 developer = developer[0] if developer else ""
+                game_type = ((game.get("game") or {}).get('game_type') or {}).get('type') or ""
+                if game_type == 'Main Game' and platforms != main_platforms:
+                    game_type = "Port"
+                
                 game_calendar.append({
                     "id": matched_db_id,
                     "title": db_item.get("title"),
                     "poster_path": ((game.get("game") or {}).get('cover') or {}).get('image_id') or db_item.get("poster_path"),
                     "media_type": "game",
-                    "type": ((game.get("game") or {}).get('game_type') or {}).get('type') or "",
+                    "type": game_type,
                     "name": (game.get("game") or {}).get('name') or "",
                     'platforms': platforms,
                     'airstamp': datetime.fromtimestamp(game.get("date"), timezone.utc).isoformat(),
