@@ -2600,7 +2600,10 @@ def get_tv_episodes(trakt_id):
                         "runtime": ep.get('runtime'),
                         "summary": ep.get('overview'),
                         "type": ep.get('episode_type'),
-                        "url": None,
+                        "url": f"https://app.trakt.tv/shows/{(ep.get('ids') or {}).get('trakt') or ""}?view=episode&season={ep.get('season')}&episode={ep.get('number')}",
+                        "trakt_id": (ep.get('ids') or {}).get('trakt') or "",
+                        "tvdb_id": (ep.get('ids') or {}).get('tvdb') or "",
+                        "imdb_id": (ep.get('ids') or {}).get('tvdb') or "",
                     })
                 except:
                     continue
