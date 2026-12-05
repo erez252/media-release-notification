@@ -1298,6 +1298,7 @@ def get_trakt_data(trakt_id, media_type):
         )
     else:
         return
+    
     if response_main_data.status_code == 200:
         main_data = response_main_data.json()
     if response.status_code == 200:
@@ -1393,7 +1394,7 @@ def get_trakt_data(trakt_id, media_type):
             formatted_data["network"] = main_data.get("network")
             formatted_data["ending"] = main_data.get("ending")
                
-    if formatted_ratings:
+    if formatted_ratings and not (len(formatted_ratings) == 1 and formatted_ratings[0].get("source") == "Trakt"):
         formatted_data["scores"] = formatted_ratings
      
     return formatted_data  
