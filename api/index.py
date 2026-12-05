@@ -1321,7 +1321,7 @@ def get_trakt_data(trakt_id, media_type):
                 if website == "trakt":
                     formatted_ratings.append({
                         "review_count": rating.get('votes'),
-                        "link": rating.get('link'),
+                        "link": f"https://app.trakt.tv/{"movies" if media_type == "movie" else "shows"}/{trakt_id}&view=ratings",
                         "review_count_unit": "user rating",
                         "score": f"{round(rating.get('rating'), 1)}/10",
                         "score_method": "Trakt.tv score",
