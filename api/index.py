@@ -1283,6 +1283,10 @@ def get_trakt_data(trakt_id, media_type):
             f"https://api.trakt.tv/movies/{trakt_id}?extended=full",
             headers=trakt_header
         )
+        response_sentiments = requests.get(
+            f"https://api.trakt.tv/movies/{trakt_id}/sentiments",
+            headers=trakt_header
+        )
         response = requests.get(
             f"https://api.trakt.tv/movies/{trakt_id}/ratings?extended=all",
             headers=trakt_header
@@ -1296,6 +1300,10 @@ def get_trakt_data(trakt_id, media_type):
             f"https://api.trakt.tv/shows/{trakt_id}/ratings?extended=all",
             headers=trakt_header
         )
+        response_sentiments = requests.get(
+            f"https://api.trakt.tv/shows/{trakt_id}/sentiments",
+            headers=trakt_header
+        )
     else:
         return
     
@@ -1303,6 +1311,9 @@ def get_trakt_data(trakt_id, media_type):
         main_data = response_main_data.json()
     if response.status_code == 200:
         ratings = response.json()
+    if response_sentiments.status_code == 200:
+        sentiments = response_sentiments.json()
+        
     formatted_ratings = []
     if ratings:
         for website, rating in ratings.items():
@@ -1396,6 +1407,8 @@ def get_trakt_data(trakt_id, media_type):
                
     if formatted_ratings and not (len(formatted_ratings) == 1 and formatted_ratings[0].get("source") == "Trakt"):
         formatted_data["scores"] = formatted_ratings
+    if sentiments:
+        formatted_data["sentiments"] = sentiments
      
     return formatted_data  
 
