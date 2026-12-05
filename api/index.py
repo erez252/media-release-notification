@@ -1321,6 +1321,7 @@ def get_trakt_data(trakt_id, media_type):
                 if website == "trakt":
                     formatted_ratings.append({
                         "review_count": rating.get('votes'),
+                        "link": rating.get('link'),
                         "review_count_unit": "user rating",
                         "score": f"{round(rating.get('rating'), 1)}/10",
                         "score_method": "Trakt.tv score",
@@ -1334,7 +1335,8 @@ def get_trakt_data(trakt_id, media_type):
                         "score": f"{round(rating.get('rating'), 1)}/10",
                         "score_method": "TMDB score",
                         "source": "TMDB",
-                        "source_logo": "https://www.google.com/s2/favicons?domain=themoviedb.org&sz=256"
+                        "source_logo": "https://www.google.com/s2/favicons?domain=themoviedb.org&sz=256",
+                        "link": rating.get('link'),
                     })
                 if website == "imdb":
                     formatted_ratings.append({
@@ -1343,7 +1345,8 @@ def get_trakt_data(trakt_id, media_type):
                         "score": f"{round(rating.get('rating'), 1)}/10",
                         "score_method": "IMDB score",
                         "source": "IMDB",
-                        "source_logo": "https://www.google.com/s2/favicons?domain=imdb.com&sz=256"
+                        "source_logo": "https://www.google.com/s2/favicons?domain=imdb.com&sz=256",
+                        "link": rating.get('link'),
                     })
                 if website == "metascore":
                     formatted_ratings.append({
@@ -1352,7 +1355,8 @@ def get_trakt_data(trakt_id, media_type):
                         "score": f"{round(rating.get('rating'), 1)}/100",
                         "score_method": "metacritic score",
                         "source": "metacritic",
-                        "source_logo": "https://www.google.com/s2/favicons?domain=metacritic.com&sz=256"
+                        "source_logo": "https://www.google.com/s2/favicons?domain=metacritic.com&sz=256",
+                        "link": rating.get('link'),
                     })
 
                 if website == "rotten_tomatoes":
@@ -1362,7 +1366,8 @@ def get_trakt_data(trakt_id, media_type):
                         "score": f"{round(rating.get('rating'), 1)}/100",
                         "score_method": "tomatometer score",
                         "source": "Rotten Tomatoes",
-                        "source_logo": "https://www.google.com/s2/favicons?domain=rottentomatoes.com&sz=256"
+                        "source_logo": "https://www.google.com/s2/favicons?domain=rottentomatoes.com&sz=256",
+                        "link": rating.get('link'),
                     })
                     if rating.get('user_rating'):
                         formatted_ratings.append({
@@ -1371,7 +1376,8 @@ def get_trakt_data(trakt_id, media_type):
                             "score": f"{round(rating.get('user_rating'), 1)}/100",
                             "score_method": "popcornmeter score",
                             "source": "Rotten Tomatoes",
-                            "source_logo": "https://www.google.com/s2/favicons?domain=rottentomatoes.com&sz=256"
+                            "source_logo": "https://www.google.com/s2/favicons?domain=rottentomatoes.com&sz=256",
+                            "link": rating.get('link'),
                         })
                 if website == "mal":
                     formatted_ratings.append({
@@ -1380,7 +1386,8 @@ def get_trakt_data(trakt_id, media_type):
                         "score": f"{round(rating.get('rating'), 1)}/10",
                         "score_method": "My Anime List score",
                         "source": "My Anime List",
-                        "source_logo": "https://www.google.com/s2/favicons?domain=myanimelist.net&sz=256"
+                        "source_logo": "https://www.google.com/s2/favicons?domain=myanimelist.net&sz=256",
+                        "link": rating.get('link'),
                     })
 
                 if website == "letterboxd":
