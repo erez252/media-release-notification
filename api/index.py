@@ -2269,7 +2269,7 @@ def get_new_games():
 
         fields = (  
                 "platform.abbreviation, date, status,"
-                "game.name, game.game_type.type, game.involved_companies.developer, game.involved_companies.company.name, game.genres.name, game.cover.image_id,"
+                "game.name, game.game_type.type, game.involved_companies.developer, game.involved_companies.company.name, game.genres.name, game.cover.image_id,game.platforms.abbreviation,"
                 "game.parent_game,game.parent_game.name, game.parent_game.cover.image_id;"
                 f"where date >= {start_of_today} & date <= {end_of_today}; "
                 "sort date asc; "
@@ -2291,7 +2291,9 @@ def get_new_games():
                     if not new_games.get(game_id):
                         new_games[game_id] = []
                     new_games[game_id].append(new_game)
+                
                 new_games = list(new_games.values())
+                
                 for new_game in new_games:
                     candidate_ids = [
                         ((new_game[0].get("game") or {}).get("parent_game") or {}).get("id"),
@@ -2304,7 +2306,9 @@ def get_new_games():
                         item.get("platform", {}).get("abbreviation") or item.get("platform", {}).get("name", "")
                         for item in new_game
                     ]
-                    platforms = sorted(set(raw_platforms), key=lambda platform: (0 if platform == "PC" else 1, platform))
+                    # platforms = sorted(set(raw_platforms), key=lambda platform: (0 if platform == "PC" else 1, platform))
+                    platforms = sorted(set(raw_platforms))
+                    main_platforms =  sorted([platform.get("abbreviation") for platform in (new_game[0].get("game") or {}).get('platforms') or []])
                     title = (new_game[0].get("game", {}).get("parent_game") or {}).get("name", "") or new_game[0].get("game", {}).get("name", "")
                     game_type = new_game[0].get("game", {}).get("game_type", {}).get("type", "")
                     game_type_id = new_game[0].get("game", {}).get("game_type", {}).get("id", "")
@@ -2317,6 +2321,11 @@ def get_new_games():
                     poster = cover or parent_cover
                     genres_list = new_game[0].get("game", {}).get("genres") or []
                     genres = [item.get("name") for item in genres_list]
+                    # game_type = ((game.get("game") or {}).get('game_type') or {}).get('type') or ""
+                    if game_type == 'Main Game' and platforms != main_platforms:
+                        game_type = "Port"
+                        game_type_id = 11
+                    
                     body = {
                         "id": matched_db_id,
                         "media_type": "game",
@@ -3324,7 +3333,7 @@ def make_calendar():
                 matched_db_id = next((candidate_id for candidate_id in candidate_ids if candidate_id in game_id_list), None)
                 db_item = next(_ for _ in db_data if _.get("media_type") == "game" and _.get("id") == matched_db_id)
                 # platforms = [platform.get("abbreviation") for platform in (game.get("game") or {}).get('platforms') or []]
-                platforms = sorted(list(set(unique_games_platforms.get((game.get("game") or {}).get("id")))))
+                platforms = sorted(set(unique_games_platforms.get((game.get("game") or {}).get("id")) or []))
                 main_platforms = sorted([platform.get("abbreviation") for platform in (game.get("game") or {}).get('platforms') or []])
                 involved = game.get("game", {}).get("involved_companies") or []
                 developer = [item.get("company", {}).get("name", "") for item in involved if item.get("developer")]
