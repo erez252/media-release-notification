@@ -457,7 +457,7 @@ def get_data_for_add_item(media_id, media_type):
                 all_release_dates = []
                 for country in release_dates:
                     iso_3166_1 = country.get('iso_3166_1')
-                    if iso_3166_1 in raw_movie_data.get('origin_country', []) or iso_3166_1 == "US" or iso_3166_1 == "CA" or iso_3166_1 == "GB":
+                    if iso_3166_1 in raw_movie_data.get('origin_country', []) or iso_3166_1 == "US" or iso_3166_1 == "CA" or iso_3166_1 == "GB" or iso_3166_1 == "DE":
                         for date_obj in country.get('release_dates', []):
                             if date_obj.get('release_date'):
                                 all_release_dates.append(date_obj)
@@ -2134,7 +2134,7 @@ def updater():
                         all_release_dates = []
                         for country in release_dates:
                             iso_3166_1 = country.get('iso_3166_1')
-                            if iso_3166_1 in data.get('origin_country', []) or iso_3166_1 == "US" or iso_3166_1 == "CA" or iso_3166_1 == "GB":
+                            if iso_3166_1 in data.get('origin_country', []) or iso_3166_1 == "US" or iso_3166_1 == "CA" or iso_3166_1 == "GB" or iso_3166_1 == "DE":
                                 for date_obj in country.get('release_dates', []):
                                     if date_obj.get('release_date'):
                                         all_release_dates.append(date_obj)
