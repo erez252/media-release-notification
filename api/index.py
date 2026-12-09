@@ -1397,7 +1397,8 @@ def get_trakt_data(trakt_id, media_type):
                         "score": f"{round(rating.get('rating'), 1)}/5",
                         "score_method": "Letterboxd reviews",
                         "source": "Letterboxd",
-                        "source_logo": "https://www.google.com/s2/favicons?domain=letterboxd.com&sz=256"
+                        "source_logo": "https://www.google.com/s2/favicons?domain=letterboxd.com&sz=256",
+                        "link": rating.get('link'),
                     })
             
     
@@ -3200,7 +3201,8 @@ def make_calendar():
                                 'runtime': (episode.get('episode') or {}).get('runtime'),
                                 'name': (episode.get('episode') or {}).get('title'),
                                 'url': None,
-                                'type': episode_type
+                                'type': episode_type,
+                                'ep_id': ((episode.get('episode') or {}).get('ids') or {}).get('trakt')
                             })
         # def make_tv_calendar():
         #     id_list = [item.get("tvmaze_id") for item in db_data if item.get("tvmaze_id")]
