@@ -3379,6 +3379,18 @@ def make_calendar():
         
         calendar =  tv_calendar + movie_calendar + game_calendar
 
+        old_cal = get_calendar()
+        
+        # new_cal_tv_ids
+        old_cal_tv_ids = [i.get("ep_id") for i in old_cal if i.get("media_type") == "tv"]
+        new_cal_show = []
+        for i in calendar:
+            if i.get("media_type") == "tv" and i.get("ep_id") not in old_cal_tv_ids:
+                new_cal_show.append(i)
+        if new_cal_show:
+            message = "\n".join(str(item) for item in new_cal_show)
+            requests.post(DISCORD_URL, json={"content": message})
+        
         requests.post(UPSTASH_REDIS_REST_URL, headers=headers, json=["SET", "calendar", json.dumps(calendar)])
         
         return jsonify({"success": True, "message": "calendar created successfully"}), 200
