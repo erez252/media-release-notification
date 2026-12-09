@@ -3139,6 +3139,12 @@ def stremio_sync():
     except Exception as e:
         return jsonify({"success": False, "message": f"{e}"}), 500  
 
+def get_calendar():
+    response = requests.post(UPSTASH_REDIS_REST_URL, headers=headers, json=["GET", "calendar"])
+    result_str = response.json().get('result')
+    data = json.loads(result_str) if result_str else []
+    return data
+
 
 @app.route('/api/calendar/make', methods=['POST'])
 def make_calendar():
@@ -3378,17 +3384,16 @@ def make_calendar():
         return jsonify({"success": True, "message": "calendar created successfully"}), 200
     except Exception as e:
         return jsonify({"success": False, "message": f"{e}"}), 500
-        
+      
 @app.route('/api/calendar/get', methods=['POST'])
-def get_calendar():
+def return_calendar():
     
     auth_header = request.headers.get("authorization", "")
     if not auth_header == f"Bearer {os.environ.get('PASSWORD')}":
         return jsonify({'error': 'Unauthorized'}), 401
     
-    response = requests.post(UPSTASH_REDIS_REST_URL, headers=headers, json=["GET", "calendar"])
-    result_str = response.json().get('result')
-    data = json.loads(result_str) if result_str else []
+    data = get_calendar()
+    
     return jsonify(data), 200
 
 @app.route('/api/calendar/get/ics.ics', methods=['GET'])
