@@ -24,6 +24,7 @@ UPSTASH_REDIS_REST_URL = os.environ.get('UPSTASH_REDIS_REST_URL')
 UPSTASH_REDIS_REST_TOKEN = os.environ.get('UPSTASH_REDIS_REST_TOKEN')
 TMDB_API_KEY = os.environ.get('TMDB_API_KEY')
 DISCORD_URL = os.environ.get('DISCORD_URL')
+DISCORD_UPDATES_URL = os.environ.get('DISCORD_UPDATES_URL')
 QSTASH_TOKEN = os.environ.get('QSTASH_TOKEN')
 QSTASH_URL = os.environ.get('QSTASH_URL')
 IGDB_CLIENT_ID = os.environ.get('IGDB_CLIENT_ID')
@@ -3389,7 +3390,7 @@ def make_calendar():
                 new_cal_show.append(i)
         if new_cal_show:
             message = "\n".join(str(item) for item in new_cal_show)
-            requests.post(DISCORD_URL, json={"content": message})
+            requests.post(DISCORD_UPDATES_URL, json={"content": message})
         
         requests.post(UPSTASH_REDIS_REST_URL, headers=headers, json=["SET", "calendar", json.dumps(calendar)])
         
