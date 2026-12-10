@@ -54,17 +54,18 @@ trakt_header= {
     "User-Agent": "Watchlist/1.0"
 }
 
-def add_to_history(key, media_type, media_id, media_name, changes=None):
+def add_to_history(key, media_type, media_id, media_name=None, changes=None, poster=None):
     obj = {}
     event_id = str(uuid.uuid4()) 
     if key == "add-item":
         obj = {
             "event_time": datetime.now(timezone.utc).isoformat(),
             "event_id": event_id,
-            "event_name": "A movie has been added to the list.",
+            "event_name": "An item has been added to the list.",
             "media_type": media_type,
             "media_id": media_id,
-            "media_name": media_name
+            "media_name": media_name,
+            "poster": poster,
         }
     if obj:
         requests.post(
@@ -552,7 +553,7 @@ def get_data_for_add_item(media_id, media_type):
         movie_data["added_date"] = now_iso
         
         update_one_item_in_db(movie_data)
-        add_to_history(key="add-item", media_type=media_type, media_id=media_id, media_name=movie_data.get("title"))
+        add_to_history(key="add-item", media_type=media_type, media_id=media_id, media_name=movie_data.get("title"), poster=(f"https://image.tmdb.org/t/p/w500{movie_data.get("poster_path")}" if movie_data.get("poster_path") else None))
         return True
      
 def get_discaver(media_type, search_type, page, genre, year, sort, exclude_reality, exclude_talk, exclude_news):
