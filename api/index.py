@@ -4059,10 +4059,20 @@ def retern_news():
         else:           
             filtered_articles = articles
         
-        paginated_articles = filtered_articles[offset:offset + limit]
+        paginated_articles = filtered_articles[offset:offset + limit + 1]
         
         filtered_total = len(filtered_articles)
-        has_more = offset + limit < filtered_total
+        has_more = len(paginated_articles) > limit
+        # has_more = offset + limit < filtered_total
+        
+        if has_more:
+            next_article = paginated_articles.pop()
+            next_article_formated = {
+                "id": next_article.get("id"),
+                "published": next_article.get("published"),
+            }
+        else:
+            next_article_formated = None
         
         final_data = {
             "articles": paginated_articles,
@@ -4075,6 +4085,7 @@ def retern_news():
             "source_filter": source_filter or None,
             "limit": limit,
             "offset": offset,
+            "next_article": next_article_formated,
         }
         
         return jsonify(final_data), 200
