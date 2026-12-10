@@ -15,6 +15,8 @@ import feedparser
 from bs4 import BeautifulSoup
 from email.utils import parsedate_to_datetime
 
+import uuid
+
 app = Flask(__name__)
 CORS(app)  # Handles CORS preflight headers automatically
 import urllib.parse
@@ -52,6 +54,25 @@ trakt_header= {
     "User-Agent": "Watchlist/1.0"
 }
 
+def add_to_history(key, media_type, media_id, media_name, changes=None):
+    obj = {}
+    event_id = str(uuid.uuid4()) 
+    if key == "add-item":
+        obj = {
+            "event_time": datetime.now(timezone.utc).isoformat(),
+            "event_id": event_id,
+            "event_name": "A movie has been added to the list.",
+            "media_type": media_type,
+            "media_id": media_id,
+            "media_name": media_name
+        }
+    if obj:
+        requests.post(
+            UPSTASH_REDIS_REST_URL,
+            headers=headers,
+            json=["HSET", "history", event_id, json.dumps(obj)]
+        )
+        
 def is_authorized(body):
     user_password = body.get("password")
     return isinstance(user_password, str) and user_password == os.environ.get('PASSWORD')
@@ -531,7 +552,7 @@ def get_data_for_add_item(media_id, media_type):
         movie_data["added_date"] = now_iso
         
         update_one_item_in_db(movie_data)
-        
+        add_to_history(key="add-item", media_type=media_type, media_id=media_id, media_name=movie_data.get("title"))
         return True
      
 def get_discaver(media_type, search_type, page, genre, year, sort, exclude_reality, exclude_talk, exclude_news):
@@ -1420,6 +1441,10 @@ def get_trakt_data(trakt_id, media_type):
         formatted_data["sentiments"] = sentiments
      
     return formatted_data  
+
+
+
+    
 
 @app.route('/api/get-data', methods=['POST'])
 def get_watchlist():
