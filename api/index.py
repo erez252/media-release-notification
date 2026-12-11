@@ -2468,12 +2468,12 @@ def toggle_pinned(state):
     
     # if the state is clear then we tuern all of the items in the db to ["pinned"] = False
     if state == "clear":
+        return jsonify({"success": True, "massage": "all items are now unpinned"}), 200
         db_data = get_db_data_v2()
         for item in db_data:
             item["pinned"] = False
         
         update_db(db_data)
-        return jsonify({"success": True, "massage": "all items are now unpinned"}), 200
     
     else:
         return jsonify({"success": False, "pin_status": "unknown", "massage": "something went wrong"}), 500
