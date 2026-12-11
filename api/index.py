@@ -2435,47 +2435,47 @@ def toggle_notification():
         return jsonify({"success": "false", "notification_status": "unknown"}), 500 
 
 
-# @app.route('/api/toggle/pinned/<string:state>', methods=['POST'])
-# def toggle_notification(state):
+@app.route('/api/toggle/pinned/<string:state>', methods=['POST'])
+def toggle_pinned(state):
     
-#     #authorization
-#     auth_header = request.headers.get("authorization", "")
-#     if not auth_header == f"Bearer {os.environ.get('PASSWORD')}":
-#         return jsonify({'error': 'Unauthorized'}), 401
+    #authorization
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header == f"Bearer {os.environ.get('PASSWORD')}":
+        return jsonify({'error': 'Unauthorized'}), 401
     
-#     #getting the body
-#     body = request.get_json() or {}
+    #getting the body
+    body = request.get_json() or {}
 
-#     #this is for a spaciphic item to ["pinned"] it True or False
-#     if state == "on" or state == "off":
+    #this is for a spaciphic item to ["pinned"] it True or False
+    if state == "on" or state == "off":
         
-#         #getting the item from the db
-#         getting_item = {'id': body.get("mediaId"), "media_type": body.get("mediaType")}
-#         item = get_item_data_from_db(getting_item)
+        #getting the item from the db
+        getting_item = {'id': body.get("mediaId"), "media_type": body.get("mediaType")}
+        item = get_item_data_from_db(getting_item)
         
-#         #upditing the ["pinned"] based on the state
-#         if item:
-#             if state == "on":
-#                 item["pinned"] = True
-#             elif state == "off":
-#                 item["pinned"] = False
+        #upditing the ["pinned"] based on the state
+        if item:
+            if state == "on":
+                item["pinned"] = True
+            elif state == "off":
+                item["pinned"] = False
             
-#             #updating the dn and reterning a secsess msg
-#             update_one_item_in_db(item)
-#             return jsonify({"success": True, "pinned_status": item["pinned"]}), 200
-#         else:
-#             return jsonify({"success": False, "pin_status": "unknown"}), 500 
-#     # if the state is clear then we tuern all of the items in the db to ["pinned"] = False
-#     elif state == "clear":
-#         db_data = get_db_data_v2()
-#         for item in db_data:
-#             item["pinned"] = False
+            #updating the dn and reterning a secsess msg
+            update_one_item_in_db(item)
+            return jsonify({"success": True, "pinned_status": item["pinned"]}), 200
+        else:
+            return jsonify({"success": False, "pin_status": "unknown"}), 500 
+    # if the state is clear then we tuern all of the items in the db to ["pinned"] = False
+    elif state == "clear":
+        db_data = get_db_data_v2()
+        for item in db_data:
+            item["pinned"] = False
         
-#         update_db(db_data)
-#         return jsonify({"success": True, "massage": "all items are now unpinned"}), 200
+        update_db(db_data)
+        return jsonify({"success": True, "massage": "all items are now unpinned"}), 200
     
-#     else:
-#         return jsonify({"success": False, "pin_status": "unknown", "massage": "something went wrong"}), 500
+    else:
+        return jsonify({"success": False, "pin_status": "unknown", "massage": "something went wrong"}), 500
       
 @app.route('/api/info/movie', methods=['POST'])
 def get_movie_info():
