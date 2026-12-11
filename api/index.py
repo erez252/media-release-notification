@@ -1490,6 +1490,7 @@ def remove_item ():
         headers=headers,
         json=["HDEL", "Watchlist-V2", field]
     )
+    add_to_history(key="item-remove", media_type=movie_type, media_id=movie_id)
     return jsonify({"message": f"Removed item with an id of {movie_id}"}), 200
 
 @app.route('/api/add', methods=['POST'])
