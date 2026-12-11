@@ -54,32 +54,7 @@ trakt_header= {
     "User-Agent": "Watchlist/1.0"
 }
 
-def add_to_history(key, media_type, media_id, media_name=None, changes=None, poster=None):
-    obj = {}
-    event_id = str(uuid.uuid4()) 
-    if key == "item-add":
-        event_name = "An item has been added to the list."
-    if key == "item-remove":
-        item = get_item_data_from_db({'id': media_id, "media_type": media_type})
-        if item:
-            media_name = item.get("title")
-            poster = item.get("poster_path")
-    obj = {
-        "key": key,
-        "event_time": datetime.now(timezone.utc).isoformat(),
-        "event_id": event_id,
-        "event_name": event_name,
-        "media_type": media_type,
-        "media_id": media_id,
-        "media_name": media_name,
-        "poster": poster,
-    }
-    if obj:
-        requests.post(
-            UPSTASH_REDIS_REST_URL,
-            headers=headers,
-            json=["HSET", "history", event_id, json.dumps(obj)]
-        )
+
         
 def is_authorized(body):
     user_password = body.get("password")
@@ -446,7 +421,35 @@ def send_game_to_qstash(delay, body):
         qstash_publish_endpoint = f"{QSTASH_URL}/publish/{target_url}"
         qstash_task_payload = body
         requests.post(qstash_publish_endpoint, headers=qstash_task_header, json=qstash_task_payload)
-        
+
+def add_to_history(key, media_type, media_id, media_name=None, changes=None, poster=None):
+    obj = {}
+    event_id = str(uuid.uuid4()) 
+    if key == "item-add":
+        event_name = "An item has been added to the list."
+    if key == "item-remove":
+        item = get_item_data_from_db({'id': media_id, "media_type": media_type})
+        if item:
+            media_name = item.get("title")
+            poster = item.get("poster_path")
+        event_name = "An item has been removed from the list."
+    obj = {
+        "key": key,
+        "event_time": datetime.now(timezone.utc).isoformat(),
+        "event_id": event_id,
+        "event_name": event_name,
+        "media_type": media_type,
+        "media_id": media_id,
+        "media_name": media_name,
+        "poster": poster,
+    }
+    if obj:
+        requests.post(
+            UPSTASH_REDIS_REST_URL,
+            headers=headers,
+            json=["HSET", "history", event_id, json.dumps(obj)]
+        )
+          
 def get_data_for_add_item(media_id, media_type):
 
         movie_response = requests.get(f"https://api.themoviedb.org/3/{media_type}/{media_id}?api_key={TMDB_API_KEY}&append_to_response=release_dates,external_ids,alternative_titles")
