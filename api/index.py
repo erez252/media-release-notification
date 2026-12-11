@@ -2465,8 +2465,9 @@ def toggle_pinned(state):
             return jsonify({"success": True, "pinned_status": item["pinned"]}), 200
         else:
             return jsonify({"success": False, "pin_status": "unknown"}), 500 
+    
     # if the state is clear then we tuern all of the items in the db to ["pinned"] = False
-    elif state == "clear":
+    if state == "clear":
         db_data = get_db_data_v2()
         for item in db_data:
             item["pinned"] = False
