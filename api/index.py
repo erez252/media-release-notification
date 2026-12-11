@@ -443,6 +443,7 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
         "media_id": media_id,
         "media_name": media_name,
         "poster": poster,
+        "item": item
     }
     if obj:
         requests.post(
