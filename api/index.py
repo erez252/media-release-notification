@@ -84,7 +84,7 @@ def get_item_data_from_db(item):
     if data:
         data = json.loads(data)
     
-    return(data or {})   
+    return(data or {})
 
 def update_one_item_in_db(item):
     field = f"{item.get('media_type')}:{item.get('id')}"
@@ -443,7 +443,6 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
         "media_id": media_id,
         "media_name": media_name,
         "poster": poster,
-        "item": item
     }
     if obj:
         requests.post(
@@ -1486,12 +1485,12 @@ def remove_item ():
 
     
     field = f"{movie_type}:{movie_id}"
+    add_to_history(key="item-remove", media_type=movie_type, media_id=movie_id)
     requests.post(
     UPSTASH_REDIS_REST_URL,
         headers=headers,
         json=["HDEL", "Watchlist-V2", field]
     )
-    add_to_history(key="item-remove", media_type=movie_type, media_id=movie_id)
     return jsonify({"message": f"Removed item with an id of {movie_id}"}), 200
 
 @app.route('/api/add', methods=['POST'])
