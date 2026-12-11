@@ -425,6 +425,7 @@ def send_game_to_qstash(delay, body):
 def add_to_history(key, media_type, media_id, media_name=None, changes=None, poster=None):
     obj = {}
     event_id = str(uuid.uuid4()) 
+    event_name = None
     if key == "item-add":
         event_name = "An item has been added to the list."
     if key == "item-remove":
