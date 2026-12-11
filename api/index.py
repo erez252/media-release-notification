@@ -432,8 +432,14 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
         item = get_item_data_from_db({'id': media_id, "media_type": media_type})
         if item:
             media_name = item.get("title")
-            poster = item.get("poster_path")
+            if item.get("poster_path"):
+                if media_type == "tv" or media_type == "movie":
+                    poster = f"https://image.tmdb.org/t/p/w500{item.get("poster_path")}"
+                else:
+                    poster = f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{item.get("poster_path")}.webp"
         event_name = "An item has been removed from the list."
+    
+    
     obj = {
         "key": key,
         "event_time": datetime.now(timezone.utc).isoformat(),
@@ -444,6 +450,7 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
         "media_name": media_name,
         "poster": poster,
     }
+    
     if obj:
         requests.post(
             UPSTASH_REDIS_REST_URL,
@@ -1519,6 +1526,7 @@ def add_item():
             
         if media_type == "game":
             game = get_game_by_id(media_id)
+            add_to_history(key="item-add", media_type="game", media_id=media_id, media_name=game.get("title"), poster=(f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{game.get("poster_path")}.webp" if game.get("poster_path") else None))
             db_data.append(game)
             update_db(db_data)
             return jsonify({"success": "true", "message": "Added the media"}), 200
