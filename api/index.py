@@ -57,16 +57,23 @@ trakt_header= {
 def add_to_history(key, media_type, media_id, media_name=None, changes=None, poster=None):
     obj = {}
     event_id = str(uuid.uuid4()) 
-    if key == "add-item":
-        obj = {
-            "event_time": datetime.now(timezone.utc).isoformat(),
-            "event_id": event_id,
-            "event_name": "An item has been added to the list.",
-            "media_type": media_type,
-            "media_id": media_id,
-            "media_name": media_name,
-            "poster": poster,
-        }
+    if key == "item-add":
+        event_name = "An item has been added to the list."
+    if key == "item-remove":
+        item = get_item_data_from_db({'id': media_id, "media_type": media_type})
+        if item:
+            media_name = item.get("title")
+            poster = item.get("poster_path")
+    obj = {
+        "key": key,
+        "event_time": datetime.now(timezone.utc).isoformat(),
+        "event_id": event_id,
+        "event_name": event_name,
+        "media_type": media_type,
+        "media_id": media_id,
+        "media_name": media_name,
+        "poster": poster,
+    }
     if obj:
         requests.post(
             UPSTASH_REDIS_REST_URL,
@@ -553,7 +560,7 @@ def get_data_for_add_item(media_id, media_type):
         movie_data["added_date"] = now_iso
         
         update_one_item_in_db(movie_data)
-        add_to_history(key="add-item", media_type=media_type, media_id=media_id, media_name=movie_data.get("title"), poster=(f"https://image.tmdb.org/t/p/w500{movie_data.get("poster_path")}" if movie_data.get("poster_path") else None))
+        add_to_history(key="item-add", media_type=media_type, media_id=media_id, media_name=movie_data.get("title"), poster=(f"https://image.tmdb.org/t/p/w500{movie_data.get("poster_path")}" if movie_data.get("poster_path") else None))
         return True
      
 def get_discaver(media_type, search_type, page, genre, year, sort, exclude_reality, exclude_talk, exclude_news):
