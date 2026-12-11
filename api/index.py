@@ -3946,7 +3946,7 @@ def catalog(content_type, catalog_id_path):
                     )
                 )
                 
-                db_data = sorted(db_data, key=lambda item: item.get("pinned"))
+                db_data = sorted(db_data, key=lambda item: not item.get("pinned"))
             else:
                 filtered_data = []
                 for item in db_data:
