@@ -2234,6 +2234,7 @@ def updater():
                 "release_date",
                 "first_air_date",
                 "digital",
+                "last_updated",
             ]
             
             changes = {}
