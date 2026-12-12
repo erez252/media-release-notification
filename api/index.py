@@ -2346,7 +2346,6 @@ def game_updater():
                     "poster_path",
                     "genres",
                     "status",
-                    "last_updated",
                 ]
                 changes = {}
                 
