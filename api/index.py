@@ -3604,15 +3604,43 @@ def make_calendar():
         
         for ep in new_episodes.values():
             if ep.get("ep_id") not in old_episodes:
+                changes = {}
+                
+                for field in ep_tracked_fields:
+                    changes[field] = {
+                        "old": None,
+                        "new": ep.get(field)
+                    }
+                    
                 add_to_history(
                     event_type="calendar-episode-add",
                     media_type="tv",
                     media_id=ep["id"],
                     media_name=ep["title"],
                     poster=f"https://image.tmdb.org/t/p/w500{ep.get('poster_path')}" if ep.get('poster_path') else None,
-                    changes={"old": {}, "new": ep}
+                    changes=changes
                 )
-        
+            else:
+                changes = {}
+                old_ep = old_episodes[ep["ep_id"]]
+                for field in ep_tracked_fields:
+                    old_value = old_ep.get(field)
+                    new_value = ep.get(field)
+                    if old_value != new_value:
+                        changes[field] = {
+                            "old": old_value,
+                            "new": new_value
+                        }
+                if changes:
+                    add_to_history(
+                        event_type="calendar-episode-update",
+                        media_type="tv",
+                        media_id=ep["id"],
+                        media_name=ep["title"],
+                        poster=f"https://image.tmdb.org/t/p/w500{ep.get('poster_path')}" if ep.get('poster_path') else None,
+                        changes=changes
+                    )
+    
         requests.post(UPSTASH_REDIS_REST_URL, headers=headers, json=["SET", "calendar", json.dumps(calendar)])
         
         return jsonify({"success": True, "message": "calendar created successfully"}), 200
