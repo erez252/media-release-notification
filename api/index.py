@@ -455,10 +455,15 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
     }
     
     if obj:
+        
+        ttl = 60 * 60 * 24 * 7  # 7 days
         requests.post(
-            UPSTASH_REDIS_REST_URL,
+            f"{UPSTASH_REDIS_REST_URL}/multi-exec",
             headers=headers,
-            json=["HSET", "history", event_id, json.dumps(obj)]
+            json=[
+                ["HSET", "history", event_id, json.dumps(obj)],
+                ["HEXPIRE", "history", ttl, "FIELDS", 1, event_id]
+            ]
         )
           
 def get_data_for_add_item(media_id, media_type):
