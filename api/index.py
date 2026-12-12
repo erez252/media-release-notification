@@ -2253,6 +2253,7 @@ def updater():
                     media_type=item["media_type"],
                     media_id=item["id"],
                     media_name=item["title"],
+                    poster=f"https://image.tmdb.org/t/p/w500{item.get('poster_path')}" if item.get('poster_path') else None,
                     changes=changes
                 )
             
