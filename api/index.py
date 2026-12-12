@@ -4759,89 +4759,103 @@ def return_history():
     if not auth_header == f"Bearer {os.environ.get('PASSWORD')}":
         return jsonify({'error': 'Unauthorized'}), 401
 
-    history = get_history_data() or []
-    
-    search = request.args.get('search', '')
-    event_type = request.args.get('event_type', 'all')
-    media_type = request.args.get('media_type', 'all')
-    sort = request.args.get('sort', 'newest')
-    cursor = request.args.get('cursor')
-    limit = int(request.args.get('limit', "30"))
-    
-    filtered_event_type = []
-    if event_type != "all":
-        for item in history:
-            if item.get('event_type') == event_type:
-                filtered_event_type.append(item)
-    else:
-        filtered_event_type = history
-    
-    filtered_media_type = []
-    if media_type != "all":
-        for item in filtered_event_type:
-            if item.get('media_type') == media_type:
-                filtered_media_type.append(item)
-    else:
-        filtered_media_type = filtered_event_type
-    
-    filtered_search = []
-    if search:
-        for item in filtered_media_type:
-            media_name = item.get('media_name') or ''
-            if search.lower() in media_name.lower():
-                filtered_search.append(item)
-    else:
-        filtered_search = filtered_media_type
-    
-        
-    filtered_history = filtered_search
-    
-    
-    if sort == 'newest':
-        sorted_history = sorted(
-            filtered_history,
-            key=lambda item: (item['event_time'], item['event_id']),
-            reverse=True
-        )
-    if sort == 'oldest':
-        sorted_history = sorted(
-            filtered_history,
-            key=lambda item: (item['event_time'], item['event_id']),
-        )
-    
-    start_index = 0
-    if cursor:
-        for i, a in enumerate(sorted_history):
-            if str(a.get("event_id")) == cursor:
-                start_index = i + 1
-                break
-    
-    paginated_history = sorted_history[start_index:start_index + limit + 1]
-    
-    filtered_total = len(sorted_history)
-    has_more = len(paginated_history) > limit
-    if has_more:
-        paginated_history.pop()
-        next_cursor = paginated_history[-1].get("event_id")
-    else:
-        next_cursor = None
-    
-    final_data = {
-        "history": paginated_history,
-        "event_types": sorted(set(item.get("event_type") for item in history if item.get("event_type"))),
-        "filtered_total": filtered_total,
-        "has_more": has_more,
-        "query": search or None,
-        "event_type_filter": event_type or None,
-        "media_type_filter": media_type or None,
-        "limit": limit,
-        "cursor": cursor,
-        "next_cursor": next_cursor,
-    }
-    
-    return jsonify(final_data), 200 
-        
-    
+    try:
+        history = get_history_data() or []
+        try:
+            search = request.args.get('search', '')
+            event_type = request.args.get('event_type', 'all')
+            media_type = request.args.get('media_type', 'all')
+            sort = request.args.get('sort', 'newest')
+            cursor = request.args.get('cursor')
+            limit = int(request.args.get('limit', "30"))
+            if limit <= 0:
+                raise ValueError
+        except ValueError:
+            return jsonify({"success": False, "message": "incorrect args"}), 400
+
+        filtered_event_type = []
+        if event_type != "all":
+            for item in history:
+                if item.get('event_type') == event_type:
+                    filtered_event_type.append(item)
+        else:
+            filtered_event_type = history
+
+        filtered_media_type = []
+        if media_type != "all":
+            for item in filtered_event_type:
+                if item.get('media_type') == media_type:
+                    filtered_media_type.append(item)
+        else:
+            filtered_media_type = filtered_event_type
+
+        filtered_search = []
+        if search:
+            for item in filtered_media_type:
+                media_name = item.get('media_name') or ''
+                if search.lower() in media_name.lower():
+                    filtered_search.append(item)
+        else:
+            filtered_search = filtered_media_type
+
+
+        filtered_history = filtered_search
+
+
+        if sort == 'newest':
+            sorted_history = sorted(
+                filtered_history,
+                key=lambda item: (item['event_time'], item['event_id']),
+                reverse=True
+            )
+        elif sort == 'oldest':
+            sorted_history = sorted(
+                filtered_history,
+                key=lambda item: (item['event_time'], item['event_id']),
+            )
+        else:
+            return jsonify({"success": False, "message": "invalid sort"}), 400
+            
+        start_index = None
+        if cursor:
+            for i, a in enumerate(sorted_history):
+                if str(a.get("event_id")) == cursor:
+                    start_index = i + 1
+                    break
+            if start_index is None:
+                return jsonify({
+                    "success": False,
+                    "message": "cursor not found"
+                }), 400
+        else:
+            start_index = 0
+        paginated_history = sorted_history[start_index:start_index + limit + 1]
+
+        filtered_total = len(sorted_history)
+        has_more = len(paginated_history) > limit
+        if has_more:
+            paginated_history.pop()
+            next_cursor = paginated_history[-1].get("event_id")
+        else:
+            next_cursor = None
+
+        final_data = {
+            "history": paginated_history,
+            "event_types": sorted(set(item.get("event_type") for item in history if item.get("event_type"))),
+            "filtered_total": filtered_total,
+            "has_more": has_more,
+            "query": search or None,
+            "event_type_filter": event_type or None,
+            "media_type_filter": media_type or None,
+            "limit": limit,
+            "cursor": cursor,
+            "next_cursor": next_cursor,
+        }
+
+        return jsonify(final_data), 200 
+    except Exception as e:
+        return jsonify({"success": False, "message": f"{e}"}), 500
+
 # def game_checker_old():
     
 #     auth_header = request.headers.get("authorization", "")
