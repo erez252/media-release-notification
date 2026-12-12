@@ -447,6 +447,14 @@ def add_to_history(event_type, media_type, media_id, media_name=None, changes={}
         event_name = "An episode has been updated in the calendar."
     elif event_type == "calendar-episode-add":
         event_name = "A new episode has been added to the calendar."
+    elif event_type == "calendar-movie-update":
+        event_name = "A movie release has been updated in the calendar."
+    elif event_type == "calendar-movie-add":
+        event_name = "A new movie release has been added to the calendar."
+    elif event_type == "calendar-game-update":
+        event_name = "A game release has been updated in the calendar."
+    elif event_type == "calendar-game-add":
+        event_name = "A new game release has been added to the calendar."
     
     obj = {
         "event_type": event_type,
@@ -3642,6 +3650,125 @@ def make_calendar():
                         media_id=ep["id"],
                         media_name=ep["title"],
                         poster=f"https://image.tmdb.org/t/p/w500{ep.get('poster_path')}" if ep.get('poster_path') else None,
+                        changes=changes
+                    )
+        
+        old_movies = {
+            (item["id"], item["type"]): item
+            for item in old_cal
+            if item.get("media_type") == "movie"
+        }
+
+        new_movies = {
+            (item["id"], item["type"]): item
+            for item in calendar
+            if item.get("media_type") == "movie"
+        }
+        
+        movie_tracked_fields = [
+            "airstamp",
+            "type",
+        ]
+        
+        for movie in new_movies.values():
+            
+            movie_key = (movie["id"], movie["type"])
+
+            if movie_key not in old_movies:
+                
+                changes = {}
+                
+                for field in movie_tracked_fields:
+                    changes[field] = {
+                        "old": None,
+                        "new": movie.get(field)
+                    }
+                    
+                add_to_history(
+                    event_type="calendar-movie-add",
+                    media_type="movie",
+                    media_id=movie["id"],
+                    media_name=movie["title"],
+                    poster=f"https://image.tmdb.org/t/p/w500{movie.get('poster_path')}" if movie.get('poster_path') else None,
+                    changes=changes
+                )
+            else:
+                changes = {}
+                old_movie = old_movies[movie_key]
+                for field in movie_tracked_fields:
+                    old_value = old_movie.get(field)
+                    new_value = movie.get(field)
+                    if old_value != new_value:
+                        changes[field] = {
+                            "old": old_value,
+                            "new": new_value
+                        }
+                if changes:
+                    add_to_history(
+                        event_type="calendar-movie-update",
+                        media_type="movie",
+                        media_id=movie["id"],
+                        media_name=movie["title"],
+                        poster=f"https://image.tmdb.org/t/p/w500{movie.get('poster_path')}" if movie.get('poster_path') else None,
+                        changes=changes
+                    )
+        
+        
+        old_games = {
+            item["alt_id"]: item
+            for item in old_cal
+            if item.get("media_type") == "game"
+        }
+
+        new_games = {
+            item["alt_id"]: item
+            for item in calendar
+            if item.get("media_type") == "game"
+        }
+        
+        game_tracked_fields = [
+            "type",
+            "platforms",
+            "airstamp",
+            "date_format",
+        ]
+        
+        for game in new_games.values():
+            game_key = game["alt_id"]
+            if game_key not in old_games:
+                changes = {}
+                for field in game_tracked_fields:
+                    changes[field] = {
+                        "old": None,
+                        "new": game.get(field)
+                    }
+                    
+                add_to_history(
+                    event_type="calendar-game-add",
+                    media_type="game",
+                    media_id=game["id"],
+                    media_name=game["title"],
+                    poster=f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{game.get('poster_path')}.webp" if game.get('poster_path') else None,
+                    changes=changes
+                )
+            else:
+                changes = {}
+                old_game = old_games[game_key]
+                for field in game_tracked_fields:
+                    old_value = old_game.get(field)
+                    new_value = game.get(field)
+                    if old_value != new_value:
+                        changes[field] = {
+                            "old": old_value,
+                            "new": new_value
+                        }
+                if changes:
+                    add_to_history(
+                        event_type="calendar-game-update",
+                        media_type="game",
+                        media_id=game["id"],
+                        media_name=game["title"],
+                        poster=f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{game.get('poster_path')}.webp" if game.get('poster_path') else None,
                         changes=changes
                     )
     
