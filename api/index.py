@@ -3571,14 +3571,47 @@ def make_calendar():
         old_cal = get_calendar()
         
         # new_cal_tv_ids
-        old_cal_tv_ids = [i.get("ep_id") for i in old_cal if i.get("media_type") == "tv"]
-        new_cal_show = []
-        for i in calendar:
-            if i.get("media_type") == "tv" and i.get("ep_id") not in old_cal_tv_ids:
-                new_cal_show.append(i)
-        if new_cal_show:
-            message = "\n".join(str(item) for item in new_cal_show)
-            requests.post(DISCORD_UPDATES_URL, json={"content": message})
+        # old_cal_tv_ids = [i.get("ep_id") for i in old_cal if i.get("media_type") == "tv"]
+        # new_cal_show = []
+        # for i in calendar:
+        #     if i.get("media_type") == "tv" and i.get("ep_id") not in old_cal_tv_ids:
+        #         new_cal_show.append(i)
+        # if new_cal_show:
+        #     message = "\n".join(str(item) for item in new_cal_show)
+        #     requests.post(DISCORD_UPDATES_URL, json={"content": message})
+        
+        old_episodes = {
+            item["ep_id"]: item
+            for item in old_cal
+            if item.get("media_type") == "tv"
+        }
+        
+        new_episodes = {
+            item["ep_id"]: item
+            for item in calendar
+            if item.get("media_type") == "tv"
+        }
+        
+        ep_tracked_fields = [
+            "airstamp",
+            "name",
+            "season",
+            "number",
+            "runtime",
+            "type",
+        ]
+        
+        
+        for ep in new_episodes.values():
+            if ep.get("ep_id") not in old_episodes:
+                add_to_history(
+                    event_type="calendar-episode-add",
+                    media_type="tv",
+                    media_id=ep["id"],
+                    media_name=ep["title"],
+                    poster=f"https://image.tmdb.org/t/p/w500{ep.get('poster_path')}" if ep.get('poster_path') else None,
+                    changes={"old": {}, "new": ep}
+                )
         
         requests.post(UPSTASH_REDIS_REST_URL, headers=headers, json=["SET", "calendar", json.dumps(calendar)])
         
