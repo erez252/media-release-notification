@@ -423,13 +423,13 @@ def send_game_to_qstash(delay, body):
         qstash_task_payload = body
         requests.post(qstash_publish_endpoint, headers=qstash_task_header, json=qstash_task_payload)
 
-def add_to_history(key, media_type, media_id, media_name=None, changes=None, poster=None):
+def add_to_history(event_type, media_type, media_id, media_name=None, changes={}, poster=None):
     obj = {}
     event_id = str(uuid.uuid4()) 
     event_name = None
-    if key == "item-add":
+    if event_type == "item-add":
         event_name = "An item has been added to the list."
-    if key == "item-remove":
+    if event_type == "item-remove":
         item = get_item_data_from_db({'id': media_id, "media_type": media_type})
         if item:
             media_name = item.get("title")
@@ -439,11 +439,11 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
                 else:
                     poster = f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{item.get("poster_path")}.webp"
         event_name = "An item has been removed from the list."
-    if key == "item-update":
+    if event_type == "item-update":
         event_name = "An item has been updated."
     
     obj = {
-        "key": key,
+        "event_type": event_type,
         "event_time": datetime.now(timezone.utc).isoformat(),
         "event_id": event_id,
         "event_name": event_name,
@@ -579,7 +579,7 @@ def get_data_for_add_item(media_id, media_type):
         movie_data["added_date"] = now_iso
         
         update_one_item_in_db(movie_data)
-        add_to_history(key="item-add", media_type=media_type, media_id=media_id, media_name=movie_data.get("title"), poster=(f"https://image.tmdb.org/t/p/w500{movie_data.get("poster_path")}" if movie_data.get("poster_path") else None))
+        add_to_history(event_type="item-add", media_type=media_type, media_id=media_id, media_name=movie_data.get("title"), poster=(f"https://image.tmdb.org/t/p/w500{movie_data.get("poster_path")}" if movie_data.get("poster_path") else None))
         return True
      
 def get_discaver(media_type, search_type, page, genre, year, sort, exclude_reality, exclude_talk, exclude_news):
@@ -1500,7 +1500,7 @@ def remove_item ():
 
     
     field = f"{movie_type}:{movie_id}"
-    add_to_history(key="item-remove", media_type=movie_type, media_id=movie_id)
+    add_to_history(event_type="item-remove", media_type=movie_type, media_id=movie_id)
     requests.post(
     UPSTASH_REDIS_REST_URL,
         headers=headers,
@@ -1534,7 +1534,7 @@ def add_item():
             
         if media_type == "game":
             game = get_game_by_id(media_id)
-            add_to_history(key="item-add", media_type="game", media_id=media_id, media_name=game.get("title"), poster=(f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{game.get("poster_path")}.webp" if game.get("poster_path") else None))
+            add_to_history(event_type="item-add", media_type="game", media_id=media_id, media_name=game.get("title"), poster=(f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{game.get("poster_path")}.webp" if game.get("poster_path") else None))
             db_data.append(game)
             update_db(db_data)
             return jsonify({"success": "true", "message": "Added the media"}), 200
@@ -2253,7 +2253,7 @@ def updater():
                     }
             if changes:
                 add_to_history(
-                    key="item-update",
+                    event_type="item-update",
                     media_type=item["media_type"],
                     media_id=item["id"],
                     media_name=item["title"],
@@ -2359,7 +2359,7 @@ def game_updater():
                         }
                 if changes:
                     add_to_history(
-                        key="item-update",
+                        event_type="item-update",
                         media_type=item["media_type"],
                         media_id=item["id"],
                         media_name=item["title"],
