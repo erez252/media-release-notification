@@ -431,7 +431,7 @@ def add_to_history(event_type, media_type, media_id, media_name=None, changes={}
     event_name = None
     if event_type == "item-add":
         event_name = "An item has been added to the list."
-    if event_type == "item-remove":
+    elif event_type == "item-remove":
         item = get_item_data_from_db({'id': media_id, "media_type": media_type})
         if item:
             media_name = item.get("title")
@@ -441,8 +441,12 @@ def add_to_history(event_type, media_type, media_id, media_name=None, changes={}
                 else:
                     poster = f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{item.get("poster_path")}.webp"
         event_name = "An item has been removed from the list."
-    if event_type == "item-update":
+    elif event_type == "item-update":
         event_name = "An item has been updated."
+    elif event_type == "calendar-episode-update":
+        event_name = "An episode has been updated in the calendar."
+    elif event_type == "calendar-episode-add":
+        event_name = "A new episode has been added to the calendar."
     
     obj = {
         "event_type": event_type,
