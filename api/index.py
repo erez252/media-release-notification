@@ -2234,7 +2234,6 @@ def updater():
                 "release_date",
                 "first_air_date",
                 "digital",
-                "last_updated",
             ]
             
             changes = {}
@@ -2280,6 +2279,8 @@ def game_updater():
 
             if item.get("media_type") == "game" and (not item.get("last_updated") or datetime.fromisoformat(item.get("last_updated")).date() != datetime.now(timezone.utc).date()):
 
+                original_item = deepcopy(item)
+                
                 if count and count % items_before_sleeping == 0:
                     time.sleep(sleep_for)
 
@@ -2332,6 +2333,36 @@ def game_updater():
 
                 item["status"] = game_status
                 update_one_item_in_db(item)
+                
+                tracked_fields = [
+                    "release_date",
+                    "title",
+                    "overview",
+                    "poster_path",
+                    "genres",
+                    "status",
+                    "last_updated",
+                ]
+                changes = {}
+                
+                for field in tracked_fields:
+                    old_value = original_item.get(field)
+                    new_value = item.get(field)
+                    if old_value != new_value:
+                        changes[field] = {
+                            "old": old_value,
+                            "new": new_value
+                        }
+                if changes:
+                    add_to_history(
+                        key="item-update",
+                        media_type=item["media_type"],
+                        media_id=item["id"],
+                        media_name=item["title"],
+                        poster=f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{item.get('poster_path')}.webp" if item.get('poster_path') else None,
+                        changes=changes
+                    )
+                
         return jsonify({"success": True, "message": "game_updater run successfully"}), 200
     except Exception as e:
         return jsonify({"success": False, "message": f"{e}"}), 500
