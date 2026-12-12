@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 from email.utils import parsedate_to_datetime
 
 import uuid
+from copy import deepcopy
 
 app = Flask(__name__)
 CORS(app)  # Handles CORS preflight headers automatically
@@ -438,7 +439,8 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
                 else:
                     poster = f"https://images.igdb.com/igdb/image/upload/t_cover_big_2x/{item.get("poster_path")}.webp"
         event_name = "An item has been removed from the list."
-    
+    if key == "item-update":
+        event_name = "An item has been updated."
     
     obj = {
         "key": key,
@@ -449,6 +451,7 @@ def add_to_history(key, media_type, media_id, media_name=None, changes=None, pos
         "media_id": media_id,
         "media_name": media_name,
         "poster": poster,
+        "changes": changes,
     }
     
     if obj:
@@ -2121,15 +2124,16 @@ def updater():
         
         if ((not item.get('last_updated')) or datetime.fromisoformat(item.get('last_updated')).date() != datetime.now(timezone.utc).date()) and item.get('media_type', "") != "game":
             
-            if item['media_type'] == "tv" and not item.get("tvmaze_id"):
-                if not tvmaze_limit:
-                    continue
-                if item.get("imdb_id"):
-                    response = requests.get(f"https://api.tvmaze.com/lookup/shows?imdb={item.get("imdb_id")}")
-                    tvmaze_limit -= 1
-                    if response.status_code == 200:
-                        tvmaze_data = response.json()
-                        item["tvmaze_id"] = tvmaze_data.get("id")
+            original_item = deepcopy(item)
+            # if item['media_type'] == "tv" and not item.get("tvmaze_id"):
+            #     if not tvmaze_limit:
+            #         continue
+            #     if item.get("imdb_id"):
+            #         response = requests.get(f"https://api.tvmaze.com/lookup/shows?imdb={item.get("imdb_id")}")
+            #         tvmaze_limit -= 1
+            #         if response.status_code == 200:
+            #             tvmaze_data = response.json()
+            #             item["tvmaze_id"] = tvmaze_data.get("id")
             
             response = requests.get(f"https://api.themoviedb.org/3/{item['media_type']}/{item['id']}?api_key={TMDB_API_KEY}&append_to_response=release_dates,external_ids,alternative_titles")
             data = response.json()
@@ -2213,11 +2217,44 @@ def updater():
                                    send_movie_notification(item, now.isoformat())
                                     
                             except ValueError:
-                                pass
-                            
+                                pass              
             except Exception:
                 continue
                  
+            tracked_fields = [
+                "title",
+                "poster_path",
+                "overview",
+                "runtime",
+                "status",
+                "genres",
+                "origin_country",
+                "theatrical_release",
+                "digital_release",
+                "release_date",
+                "first_air_date",
+                "digital",
+            ]
+            
+            changes = {}
+            
+            for field in tracked_fields:
+                old_value = original_item.get(field)
+                new_value = item.get(field)
+                if old_value != new_value:
+                    changes[field] = {
+                        "old": old_value,
+                        "new": new_value
+                    }
+            if changes:
+                add_to_history(
+                    key="item-update",
+                    media_type=item["media_type"],
+                    media_id=item["id"],
+                    media_name=item["title"],
+                    changes=changes
+                )
+            
     update_db(db_data)
     return jsonify({"success": True, "message": "Updated the media"}), 200
 
