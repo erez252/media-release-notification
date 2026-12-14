@@ -3494,7 +3494,7 @@ def make_calendar():
                                 "poster_path": item.get("poster_path"),
                                 "title": item.get("title"),
                                 "media_type": "movie",
-                                'airstamp': theatrical_release,
+                                'airstamp': theatrical_release.isoformat(),
                                 'runtime': item.get("runtime"),
                                 'type': "Theatrical Release",
                             })   
@@ -3509,7 +3509,7 @@ def make_calendar():
                                 "poster_path": item.get("poster_path"),
                                 "title": item.get("title"),
                                 "media_type": "movie",
-                                'airstamp': digital_release,
+                                'airstamp': digital_release.isoformat(),
                                 'runtime': item.get("runtime"),
                                 'type': "Digital Release",
                             })   
