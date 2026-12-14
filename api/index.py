@@ -1245,7 +1245,9 @@ def get_wikidata_data(wiki_id, media_type):
                 movie["scores"] = reviewScore
             if based_on:
                 movie["based_on"] = based_on
-            
+            if spin_offs:
+                movie["spin_offs"] = spin_offs
+                
             if movie.get('following') and (movie.get('following') or {}).get("media_type"):
                 response = requests.get(f"https://api.themoviedb.org/3/{(movie.get('following') or {}).get("media_type")}/{(movie.get('following') or {}).get("id")}?api_key={TMDB_API_KEY}")
                 data = response.json()
