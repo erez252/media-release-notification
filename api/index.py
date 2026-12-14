@@ -3788,7 +3788,7 @@ def make_calendar():
         return jsonify({"success": True, "message": "calendar created successfully"}), 200
     except Exception as e:
         return jsonify({"success": False, "message": f"{e}"}), 500
-      
+    
 @app.route('/api/calendar/get', methods=['POST'])
 def return_calendar():
     
@@ -5059,6 +5059,61 @@ def return_history():
     except Exception as e:
         return jsonify({"success": False, "message": f"{e}"}), 500
 
+@app.route('/api/history/delete', methods=['DELETE'])
+def delete_one_history():
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header == f"Bearer {os.environ.get('PASSWORD')}":
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    try:
+        event_id = request.args.get('event_id')
+
+        if not event_id:
+            return jsonify({"success": False, "message": "no event_id"}), 400
+
+        res = requests.post(
+            UPSTASH_REDIS_REST_URL,
+                headers=headers,
+                json=["HDEL", "history", event_id]
+            )
+
+        if res.status_code == 200:
+            deleted = res.json()["result"]
+            if deleted == 1:
+                return jsonify({"success": True, "message": f"event {event_id} was deleted"}), 200
+            else:
+                return jsonify({"success": True, "message": f"event {event_id} was not found"}), 200
+        
+        return jsonify({"success": False, "error": "Failed to delete event from Redis"}), 502    
+    except Exception as e:
+            return jsonify({"success": False, "message": f"{e}"}), 500
+        
+        
+@app.route('/api/history/clear', methods=['DELETE'])
+def clear_history():
+    
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header == f"Bearer {os.environ.get('PASSWORD')}":
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    try:
+        res = requests.post(
+            UPSTASH_REDIS_REST_URL,
+                headers=headers,
+                json=["DEL", "history"]
+            )
+        
+        if res.status_code == 200:
+            deleted = res.json()["result"]
+            
+            if deleted == 1:
+                return jsonify({"success": True, "message": "History was cleared"}), 200
+            return jsonify({"success": True, "message": "History was already empty"}), 200
+        return jsonify({"success": False, "error": "Failed to clear history from Redis"}), 502
+    except Exception as e:
+        return jsonify({"success": False, "message": f"{e}"}), 500
+    
+     
 # def game_checker_old():
     
 #     auth_header = request.headers.get("authorization", "")
