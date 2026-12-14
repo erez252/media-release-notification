@@ -3479,28 +3479,40 @@ def make_calendar():
                     
         movie_calendar = []
         def make_movie_calendar():
+            
+            two_days_ago = datetime.now(timezone.utc) - timedelta(days=2)
+            
             for item in db_data:
                 if item.get("media_type") == "movie" and (item.get("theatrical_release") or item.get("digital_release")):
                     if item.get("theatrical_release"):
-                        movie_calendar.append({
-                            "id": item.get("id"),
-                            "poster_path": item.get("poster_path"),
-                            "title": item.get("title"),
-                            "media_type": "movie",
-                            'airstamp': item.get("theatrical_release"),
-                            'runtime': item.get("runtime"),
-                            'type': "Theatrical Release",
-                        })   
+                        
+                        theatrical_release = datetime.fromisoformat(item["theatrical_release"])
+                        
+                        if theatrical_release >= two_days_ago:
+                            movie_calendar.append({
+                                "id": item.get("id"),
+                                "poster_path": item.get("poster_path"),
+                                "title": item.get("title"),
+                                "media_type": "movie",
+                                'airstamp': theatrical_release,
+                                'runtime': item.get("runtime"),
+                                'type': "Theatrical Release",
+                            })   
+                    
                     if item.get("digital_release"):
-                        movie_calendar.append({
-                            "id": item.get("id"),
-                            "poster_path": item.get("poster_path"),
-                            "title": item.get("title"),
-                            "media_type": "movie",
-                            'airstamp': item.get("digital_release"),
-                            'runtime': item.get("runtime"),
-                            'type': "Digital Release",
-                        })   
+                        
+                        digital_release = datetime.fromisoformat(item["digital_release"])
+                        
+                        if digital_release >= two_days_ago:
+                            movie_calendar.append({
+                                "id": item.get("id"),
+                                "poster_path": item.get("poster_path"),
+                                "title": item.get("title"),
+                                "media_type": "movie",
+                                'airstamp': digital_release,
+                                'runtime': item.get("runtime"),
+                                'type': "Digital Release",
+                            })   
 
 
         game_calendar = []
@@ -3612,7 +3624,6 @@ def make_calendar():
             "runtime",
             "type",
         ]
-        
         
         for ep in new_episodes.values():
             if ep.get("ep_id") not in old_episodes:
