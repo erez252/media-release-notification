@@ -864,172 +864,193 @@ def get_wikidata_data(wiki_id, media_type):
     
     
     sparql_query = f"""
-        SELECT DISTINCT
-            ?tmdbID
-            ?type
-    
-            ?seriesID
-            ?seriesName
-    
-            ?followsID
-            ?followsName
-            ?followsMovieTmdbID
-            ?followsTvTmdbID
-            ?followsLogo
-    
-            ?followsByID
-            ?followsByName
-            ?followsByMovieTmdbID
-            ?followsByTvTmdbID
-            ?followsByLogo
-    
-            ?reviewScore
-            ?scoreSourceID
-            ?scoreSourceName
-            ?scoreDate
-            ?scoreMethodID
-            ?scoreMethodName
-            ?reviewCount
-            ?reviewCountUnitID
-            ?reviewCountUnitName
-            ?scoreSourceLogo
-    
-            ?disneyPlusID
-            ?traktID
-            ?universeWikiID
-            ?universeName
-    
-            ?mediaFranchiseID
-            ?mediaFranchiseName
-    
-            ?basedOnID
-            ?basedOnName
-    
-        WHERE {{
+            SELECT DISTINCT
+                ?tmdbID
+                ?type
         
-            {tmdb_pattern}
-    
-            {{
+                ?seriesID
+                ?seriesName
+        
+                ?followsID
+                ?followsName
+                ?followsMovieTmdbID
+                ?followsTvTmdbID
+                ?followsLogo
+        
+                ?followsByID
+                ?followsByName
+                ?followsByMovieTmdbID
+                ?followsByTvTmdbID
+                ?followsByLogo
+        
+                ?reviewScore
+                ?scoreSourceID
+                ?scoreSourceName
+                ?scoreDate
+                ?scoreMethodID
+                ?scoreMethodName
+                ?reviewCount
+                ?reviewCountUnitID
+                ?reviewCountUnitName
+                ?scoreSourceLogo
+        
+                ?disneyPlusID
+                ?traktID
+                ?universeWikiID
+                ?universeName
+        
+                ?mediaFranchiseID
+                ?mediaFranchiseName
+        
+                ?basedOnID
+                ?basedOnName
+                
+                ?basedOnMovieTmdbID
+                ?basedOnTvTmdbID
+                ?basedOnIgdbID
+        
+            WHERE {{
             
-                BIND("franchise" AS ?type)
-    
-                wd:{wiki_id} p:P179 ?series_statement .
-                ?series_statement ps:P179 ?series_item .
-                BIND(STRAFTER(STR(?series_item), "/entity/") AS ?seriesID)
-    
-                OPTIONAL {{
-                    ?series_statement pq:P155 ?follows_item .
-                    BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
-    
+                {tmdb_pattern}
+        
+                {{
+                
+                    BIND("franchise" AS ?type)
+        
+                    wd:{wiki_id} p:P179 ?series_statement .
+                    ?series_statement ps:P179 ?series_item .
+                    BIND(STRAFTER(STR(?series_item), "/entity/") AS ?seriesID)
+        
                     OPTIONAL {{
-                        ?follows_item wdt:P4947 ?followsMovieTmdbID .
+                        ?series_statement pq:P155 ?follows_item .
+                        BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4947 ?followsMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4983 ?followsTvTmdbID .
+                        }}
                     }}
-    
+        
                     OPTIONAL {{
-                        ?follows_item wdt:P4983 ?followsTvTmdbID .
+                        ?series_statement pq:P156 ?follows_by_item .
+                        BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
+                        }}
+                    }}
+        
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?series_item rdfs:label ?seriesName .
                     }}
                 }}
-    
-                OPTIONAL {{
-                    ?series_statement pq:P156 ?follows_by_item .
-                    BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
-    
+        
+                UNION
+        
+                {{
+                    BIND("franchiseDirect" AS ?type)
+        
                     OPTIONAL {{
-                        ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
+                        wd:{wiki_id} wdt:P155 ?follows_item .
+                        BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4947 ?followsMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4983 ?followsTvTmdbID .
+                        }}
                     }}
-    
+        
                     OPTIONAL {{
-                        ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
+                        wd:{wiki_id} wdt:P156 ?follows_by_item .
+                        BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
+                        }}
+                    }}
+        
+                    FILTER(BOUND(?follows_item) || BOUND(?follows_by_item))
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("disneyPlus" AS ?type)
+                    wd:{wiki_id} wdt:{disney_property} ?disneyPlusID .
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("universe" AS ?type)
+                    wd:{wiki_id} wdt:P1434 ?universe_item .
+                    BIND(STRAFTER(STR(?universe_item), "/entity/") AS ?universeWikiID)
+        
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?universe_item rdfs:label ?universeName .
                     }}
                 }}
+        
+                UNION
+        
+                {{
+                    BIND("mediaFranchise" AS ?type)
+                    wd:{wiki_id} wdt:P8345 ?media_franchise_item .
+                    BIND(STRAFTER(STR(?media_franchise_item), "/entity/") AS ?mediaFranchiseID)
+        
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?media_franchise_item rdfs:label ?mediaFranchiseName .
+                    }}
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("basedOn" AS ?type)
+                    wd:{wiki_id} wdt:P144 ?based_on_item .
+                    BIND(STRAFTER(STR(?based_on_item), "/entity/") AS ?basedOnID)
     
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?series_item rdfs:label ?seriesName .
+                    OPTIONAL {{
+                        ?based_on_item p:P5794 ?based_on_igdb_statement .
+                        ?based_on_igdb_statement ps:P5794 ?basedOnIgdbIdentifier .
+    
+                        OPTIONAL {{
+                            ?based_on_igdb_statement pq:P9043 ?basedOnIgdbID .
+                        }}
+                    }}
+    
+                    OPTIONAL {{
+                        ?based_on_item wdt:P4947 ?basedOnMovieTmdbID .
+                    }}
+    
+                    OPTIONAL {{
+                        ?based_on_item wdt:P4983 ?basedOnTvTmdbID .
+                    }}
+    
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?based_on_item rdfs:label ?basedOnName .
+                    }}
                 }}
             }}
-    
-            UNION
-    
-            {{
-                BIND("franchiseDirect" AS ?type)
-    
-                OPTIONAL {{
-                    wd:{wiki_id} wdt:P155 ?follows_item .
-                    BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
-    
-                    OPTIONAL {{
-                        ?follows_item wdt:P4947 ?followsMovieTmdbID .
-                    }}
-    
-                    OPTIONAL {{
-                        ?follows_item wdt:P4983 ?followsTvTmdbID .
-                    }}
-                }}
-    
-                OPTIONAL {{
-                    wd:{wiki_id} wdt:P156 ?follows_by_item .
-                    BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
-    
-                    OPTIONAL {{
-                        ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
-                    }}
-    
-                    OPTIONAL {{
-                        ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
-                    }}
-                }}
-    
-                FILTER(BOUND(?follows_item) || BOUND(?follows_by_item))
-            }}
-    
-            UNION
-    
-            {{
-                BIND("disneyPlus" AS ?type)
-                wd:{wiki_id} wdt:{disney_property} ?disneyPlusID .
-            }}
-    
-            UNION
-    
-            {{
-                BIND("universe" AS ?type)
-                wd:{wiki_id} wdt:P1434 ?universe_item .
-                BIND(STRAFTER(STR(?universe_item), "/entity/") AS ?universeWikiID)
-    
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?universe_item rdfs:label ?universeName .
-                }}
-            }}
-    
-            UNION
-    
-            {{
-                BIND("mediaFranchise" AS ?type)
-                wd:{wiki_id} wdt:P8345 ?media_franchise_item .
-                BIND(STRAFTER(STR(?media_franchise_item), "/entity/") AS ?mediaFranchiseID)
-    
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?media_franchise_item rdfs:label ?mediaFranchiseName .
-                }}
-            }}
-    
-            UNION
-    
-            {{
-                BIND("basedOn" AS ?type)
-                wd:{wiki_id} wdt:P144 ?based_on_item .
-                BIND(STRAFTER(STR(?based_on_item), "/entity/") AS ?basedOnID)
-    
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?based_on_item rdfs:label ?basedOnName .
-                }}
-            }}
-        }}
-    """
+        """
     
     
     
@@ -1138,10 +1159,27 @@ def get_wikidata_data(wiki_id, media_type):
                 
                 if wiki_data_type == 'basedOn':
                     if wiki_data.get("basedOnName"):
-                        based_on.append({
+                        
+                        based_on_media_type = "wiki item"
+                        
+                        based_on_obj = {
                             "name": wiki_data.get("basedOnName"),
                             "wiki_id": wiki_data.get("basedOnID"),
-                        })
+                            "media_type": based_on_media_type,
+                        }
+                        if wiki_data.get("basedOnMovieTmdbID"):
+                            based_on_obj["media_type"] = "movie"
+                            based_on_obj["id"] = wiki_data.get("basedOnMovieTmdbID")
+                        elif wiki_data.get("basedOnTvTmdbID"):
+                            based_on_obj["media_type"] = "tv"
+                            based_on_obj["id"] = wiki_data.get("basedOnTvTmdbID")
+                        elif wiki_data.get("basedOnIgdbID"):
+                            based_on_obj["media_type"] = "game"
+                            based_on_obj["id"] = wiki_data.get("basedOnIgdbID")
+                        
+                        
+                        
+                        based_on.append(based_on_obj)
             
             if formatted_franchise:
                 movie["franchises"] = formatted_franchise
