@@ -1042,7 +1042,7 @@ def get_wikidata_data(wiki_id, media_type):
     movie = {}
     try:
         response = requests.post(
-            "https://query.wikidata.org/sparql",
+            "https://query-next.wikidata.org/sparql",
             data={"query": sparql_query},
             headers=wiki_headers,
             timeout=6,
