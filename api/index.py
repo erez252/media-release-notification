@@ -864,394 +864,475 @@ def get_wikidata_data(wiki_id, media_type):
     
     
     sparql_query = f"""
-        SELECT DISTINCT
-            ?tmdbID
-            ?type
-    
-            ?seriesID
-            ?seriesName
-    
-            ?followsID
-            ?followsName
-            ?followsMovieTmdbID
-            ?followsTvTmdbID
-            ?followsLogo
-    
-            ?followsByID
-            ?followsByName
-            ?followsByMovieTmdbID
-            ?followsByTvTmdbID
-            ?followsByLogo
-    
-            ?reviewScore
-            ?scoreSourceID
-            ?scoreSourceName
-            ?scoreDate
-            ?scoreMethodID
-            ?scoreMethodName
-            ?reviewCount
-            ?reviewCountUnitID
-            ?reviewCountUnitName
-            ?scoreSourceLogo
-    
-            ?disneyPlusID
-            ?traktID
-            ?universeWikiID
-            ?universeName
-    
-            ?mediaFranchiseID
-            ?mediaFranchiseName
-    
-            ?basedOnID
-            ?basedOnName
-            
-            ?basedOnMovieTmdbID
-            ?basedOnTvTmdbID
-            ?basedOnIgdbID
-            
-            ?spinOffID
-            ?spinOffName
-            ?spinOffMovieTmdbID
-            ?spinOffTvTmdbID
-            ?spinOffIgdbID
-            
-            ?narrativeLocationID
-            ?narrativeLocationName
-            ?narrativeLocationCountryID
-            ?narrativeLocationCountryName
-            
-            ?filmingLocationID
-            ?filmingLocationName
-            ?filmingLocationCountryID
-            ?filmingLocationCountryName
-            
-            ?setInPeriodID
-            ?setInPeriodName
-
-            ?aspectRatioID
-            ?aspectRatioName
-            
-            ?nominatedForID
-            ?nominatedForName
-            ?nominatedForDate
-            ?nominatedForYear
-
-            ?awardReceivedID
-            ?awardReceivedName
-            ?awardReceivedDate
-            ?awardReceivedYear
-            
-            ?filmingCountryID
-            ?filmingCountryName
-            
-            ?narrativeCountryID
-            ?narrativeCountryName
-            
-            
-            
-    
-        WHERE {{
+            SELECT DISTINCT
+                ?tmdbID
+                ?type
         
-            {tmdb_pattern}
+                ?seriesID
+                ?seriesName
+        
+                ?followsID
+                ?followsName
+                ?followsMovieTmdbID
+                ?followsTvTmdbID
+                ?followsLogo
+        
+                ?followsByID
+                ?followsByName
+                ?followsByMovieTmdbID
+                ?followsByTvTmdbID
+                ?followsByLogo
+        
+                ?reviewScore
+                ?scoreSourceID
+                ?scoreSourceName
+                ?scoreDate
+                ?scoreMethodID
+                ?scoreMethodName
+                ?reviewCount
+                ?reviewCountUnitID
+                ?reviewCountUnitName
+                ?scoreSourceLogo
+        
+                ?disneyPlusID
+                ?traktID
+                ?universeWikiID
+                ?universeName
+        
+                ?mediaFranchiseID
+                ?mediaFranchiseName
+        
+                ?basedOnID
+                ?basedOnName
+                
+                ?basedOnMovieTmdbID
+                ?basedOnTvTmdbID
+                ?basedOnIgdbID
+                
+                ?spinOffID
+                ?spinOffName
+                ?spinOffMovieTmdbID
+                ?spinOffTvTmdbID
+                ?spinOffIgdbID
+                
+                ?narrativeLocationID
+                ?narrativeLocationName
+                ?narrativeLocationCountryID
+                ?narrativeLocationCountryName
+                
+                ?filmingLocationID
+                ?filmingLocationName
+                ?filmingLocationCountryID
+                ?filmingLocationCountryName
+                
+                ?setInPeriodID
+                ?setInPeriodName
     
-            {{
+                ?aspectRatioID
+                ?aspectRatioName
+                
+                ?nominatedForID
+                ?nominatedForName
+                ?nominatedForDate
+                ?nominatedForYear
+    
+                ?awardReceivedID
+                ?awardReceivedName
+                ?awardReceivedDate
+                ?awardReceivedYear
+                
+                ?filmingCountryID
+                ?filmingCountryName
+                
+                ?narrativeCountryID
+                ?narrativeCountryName
+                
+                ?colorID
+                ?colorName
+                ?netflixID
+                
+                ?timeIndex
+                ?timeIndexUnitID
+                ?timeIndexUnitName
+                
+                ?filmFormatID
+                ?filmFormatName
+                
+                ?environmentID
+                ?environmentName
+                
+                ?recurringEventID
+                ?recurringEventName
+                
+        
+            WHERE {{
             
-                BIND("franchise" AS ?type)
-    
-                wd:{wiki_id} p:P179 ?series_statement .
-                ?series_statement ps:P179 ?series_item .
-                BIND(STRAFTER(STR(?series_item), "/entity/") AS ?seriesID)
-    
-                OPTIONAL {{
-                    ?series_statement pq:P155 ?follows_item .
-                    BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
+                {tmdb_pattern}
+        
+                {{
+                
+                    BIND("franchise" AS ?type)
+        
+                    wd:{wiki_id} p:P179 ?series_statement .
+                    ?series_statement ps:P179 ?series_item .
+                    BIND(STRAFTER(STR(?series_item), "/entity/") AS ?seriesID)
+        
+                    OPTIONAL {{
+                        ?series_statement pq:P155 ?follows_item .
+                        BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4947 ?followsMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4983 ?followsTvTmdbID .
+                        }}
+                    }}
+        
+                    OPTIONAL {{
+                        ?series_statement pq:P156 ?follows_by_item .
+                        BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
+                        }}
+                    }}
+        
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?series_item rdfs:label ?seriesName .
+                    }}
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("franchiseDirect" AS ?type)
+        
+                    OPTIONAL {{
+                        wd:{wiki_id} wdt:P155 ?follows_item .
+                        BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4947 ?followsMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_item wdt:P4983 ?followsTvTmdbID .
+                        }}
+                    }}
+        
+                    OPTIONAL {{
+                        wd:{wiki_id} wdt:P156 ?follows_by_item .
+                        BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
+                        }}
+        
+                        OPTIONAL {{
+                            ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
+                        }}
+                    }}
+        
+                    FILTER(BOUND(?follows_item) || BOUND(?follows_by_item))
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("disneyPlus" AS ?type)
+                    wd:{wiki_id} wdt:{disney_property} ?disneyPlusID .
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("universe" AS ?type)
+                    wd:{wiki_id} wdt:P1434 ?universe_item .
+                    BIND(STRAFTER(STR(?universe_item), "/entity/") AS ?universeWikiID)
+        
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?universe_item rdfs:label ?universeName .
+                    }}
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("mediaFranchise" AS ?type)
+                    wd:{wiki_id} wdt:P8345 ?media_franchise_item .
+                    BIND(STRAFTER(STR(?media_franchise_item), "/entity/") AS ?mediaFranchiseID)
+        
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?media_franchise_item rdfs:label ?mediaFranchiseName .
+                    }}
+                }}
+        
+                UNION
+        
+                {{
+                    BIND("basedOn" AS ?type)
+                    wd:{wiki_id} wdt:P144 ?based_on_item .
+                    BIND(STRAFTER(STR(?based_on_item), "/entity/") AS ?basedOnID)
     
                     OPTIONAL {{
-                        ?follows_item wdt:P4947 ?followsMovieTmdbID .
+                        ?based_on_item p:P5794 ?based_on_igdb_statement .
+                        ?based_on_igdb_statement ps:P5794 ?basedOnIgdbIdentifier .
+    
+                        OPTIONAL {{
+                            ?based_on_igdb_statement pq:P9043 ?basedOnIgdbID .
+                        }}
                     }}
     
                     OPTIONAL {{
-                        ?follows_item wdt:P4983 ?followsTvTmdbID .
-                    }}
-                }}
-    
-                OPTIONAL {{
-                    ?series_statement pq:P156 ?follows_by_item .
-                    BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
-    
-                    OPTIONAL {{
-                        ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
+                        ?based_on_item wdt:P4947 ?basedOnMovieTmdbID .
                     }}
     
                     OPTIONAL {{
-                        ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
+                        ?based_on_item wdt:P4983 ?basedOnTvTmdbID .
+                    }}
+    
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?based_on_item rdfs:label ?basedOnName .
                     }}
                 }}
+                
+                UNION
     
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?series_item rdfs:label ?seriesName .
-                }}
-            }}
-    
-            UNION
-    
-            {{
-                BIND("franchiseDirect" AS ?type)
-    
-                OPTIONAL {{
-                    wd:{wiki_id} wdt:P155 ?follows_item .
-                    BIND(STRAFTER(STR(?follows_item), "/entity/") AS ?followsID)
+                {{
+                    BIND("spinOff" AS ?type)
+                    wd:{wiki_id} wdt:P2512 ?spin_off_item .
+                    BIND(STRAFTER(STR(?spin_off_item), "/entity/") AS ?spinOffID)
     
                     OPTIONAL {{
-                        ?follows_item wdt:P4947 ?followsMovieTmdbID .
+                        ?spin_off_item wdt:P4947 ?spinOffMovieTmdbID .
                     }}
     
                     OPTIONAL {{
-                        ?follows_item wdt:P4983 ?followsTvTmdbID .
-                    }}
-                }}
-    
-                OPTIONAL {{
-                    wd:{wiki_id} wdt:P156 ?follows_by_item .
-                    BIND(STRAFTER(STR(?follows_by_item), "/entity/") AS ?followsByID)
-    
-                    OPTIONAL {{
-                        ?follows_by_item wdt:P4947 ?followsByMovieTmdbID .
+                        ?spin_off_item wdt:P4983 ?spinOffTvTmdbID .
                     }}
     
                     OPTIONAL {{
-                        ?follows_by_item wdt:P4983 ?followsByTvTmdbID .
+                        ?spin_off_item p:P5794 ?spin_off_igdb_statement .
+                        ?spin_off_igdb_statement ps:P5794 ?spinOffIgdbIdentifier .
+    
+                        OPTIONAL {{
+                            ?spin_off_igdb_statement pq:P9043 ?spinOffIgdbID .
+                        }}
+                    }}
+    
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?spin_off_item rdfs:label ?spinOffName .
                     }}
                 }}
+                
+                UNION
     
-                FILTER(BOUND(?follows_item) || BOUND(?follows_by_item))
-            }}
+                {{
+                    BIND("narrativeLocation" AS ?type)
+                    wd:{wiki_id} wdt:P840 ?narrative_location_item .
+                    BIND(STRAFTER(STR(?narrative_location_item), "/entity/") AS ?narrativeLocationID)
     
-            UNION
+                    # OPTIONAL {{
+                    #     ?narrative_location_item wdt:P17 ?narrative_location_country_item .
+                    #     BIND(STRAFTER(STR(?narrative_location_country_item), "/entity/") AS ?narrativeLocationCountryID)
     
-            {{
-                BIND("disneyPlus" AS ?type)
-                wd:{wiki_id} wdt:{disney_property} ?disneyPlusID .
-            }}
+                    #     OPTIONAL {{
+                    #         ?narrative_location_country_item rdfs:label ?narrativeLocationCountryName .
+                    #         FILTER(LANG(?narrativeLocationCountryName) = "en")
+                    #     }}
+                    # }}
     
-            UNION
-    
-            {{
-                BIND("universe" AS ?type)
-                wd:{wiki_id} wdt:P1434 ?universe_item .
-                BIND(STRAFTER(STR(?universe_item), "/entity/") AS ?universeWikiID)
-    
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?universe_item rdfs:label ?universeName .
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?narrative_location_item rdfs:label ?narrativeLocationName .
+                    }}
                 }}
-            }}
+                
+                UNION
     
-            UNION
-    
-            {{
-                BIND("mediaFranchise" AS ?type)
-                wd:{wiki_id} wdt:P8345 ?media_franchise_item .
-                BIND(STRAFTER(STR(?media_franchise_item), "/entity/") AS ?mediaFranchiseID)
-    
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?media_franchise_item rdfs:label ?mediaFranchiseName .
+                {{
+                    BIND("filmingLocation" AS ?type)
+                    wd:{wiki_id} wdt:P915 ?filming_location_item .
+                    BIND(STRAFTER(STR(?filming_location_item), "/entity/") AS ?filmingLocationID)
+                
+                    # OPTIONAL {{
+                    #     ?filming_location_item wdt:P17 ?filming_location_country_item .
+                    #     BIND(STRAFTER(STR(?filming_location_country_item), "/entity/") AS ?filmingLocationCountryID)
+                
+                    #     OPTIONAL {{
+                    #         ?filming_location_country_item rdfs:label ?filmingLocationCountryName .
+                    #         FILTER(LANG(?filmingLocationCountryName) = "en")
+                    #     }}
+                    # }}
+                
+                    SERVICE wikibase:label {{
+                        bd:serviceParam wikibase:language "en,mul" .
+                        ?filming_location_item rdfs:label ?filmingLocationName .
+                    }}
                 }}
-            }}
+                
+                UNION
     
-            UNION
+                {{
+                    BIND("setInPeriod" AS ?type)
+                    wd:{wiki_id} wdt:P2408 ?set_in_period_item .
+                    BIND(STRAFTER(STR(?set_in_period_item), "/entity/") AS ?setInPeriodID)
     
-            {{
-                BIND("basedOn" AS ?type)
-                wd:{wiki_id} wdt:P144 ?based_on_item .
-                BIND(STRAFTER(STR(?based_on_item), "/entity/") AS ?basedOnID)
-
-                OPTIONAL {{
-                    ?based_on_item p:P5794 ?based_on_igdb_statement .
-                    ?based_on_igdb_statement ps:P5794 ?basedOnIgdbIdentifier .
-
+                    ?set_in_period_item rdfs:label ?setInPeriodName .
+                    FILTER(LANG(?setInPeriodName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("aspectRatio" AS ?type)
+                    wd:{wiki_id} wdt:P2061 ?aspect_ratio_item .
+                    BIND(STRAFTER(STR(?aspect_ratio_item), "/entity/") AS ?aspectRatioID)
+    
+                    ?aspect_ratio_item rdfs:label ?aspectRatioName .
+                    FILTER(LANG(?aspectRatioName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("nominatedFor" AS ?type)
+                    wd:{wiki_id} p:P1411 ?nomination_statement .
+                    ?nomination_statement ps:P1411 ?nominated_for_item .
+    
+                    BIND(STRAFTER(STR(?nominated_for_item), "/entity/") AS ?nominatedForID)
+    
                     OPTIONAL {{
-                        ?based_on_igdb_statement pq:P9043 ?basedOnIgdbID .
+                        ?nomination_statement pq:P585 ?nominatedForDate .
+                        BIND(YEAR(?nominatedForDate) AS ?nominatedForYear)
                     }}
+    
+                    ?nominated_for_item rdfs:label ?nominatedForName .
+                    FILTER(LANG(?nominatedForName) = "en")
                 }}
-
-                OPTIONAL {{
-                    ?based_on_item wdt:P4947 ?basedOnMovieTmdbID .
-                }}
-
-                OPTIONAL {{
-                    ?based_on_item wdt:P4983 ?basedOnTvTmdbID .
-                }}
-
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?based_on_item rdfs:label ?basedOnName .
-                }}
-            }}
-            
-            UNION
-
-            {{
-                BIND("spinOff" AS ?type)
-                wd:{wiki_id} wdt:P2512 ?spin_off_item .
-                BIND(STRAFTER(STR(?spin_off_item), "/entity/") AS ?spinOffID)
-
-                OPTIONAL {{
-                    ?spin_off_item wdt:P4947 ?spinOffMovieTmdbID .
-                }}
-
-                OPTIONAL {{
-                    ?spin_off_item wdt:P4983 ?spinOffTvTmdbID .
-                }}
-
-                OPTIONAL {{
-                    ?spin_off_item p:P5794 ?spin_off_igdb_statement .
-                    ?spin_off_igdb_statement ps:P5794 ?spinOffIgdbIdentifier .
-
+                
+                UNION
+    
+                {{
+                    BIND("awardReceived" AS ?type)
+                    wd:{wiki_id} p:P166 ?award_statement .
+                    ?award_statement ps:P166 ?award_received_item .
+    
+                    BIND(STRAFTER(STR(?award_received_item), "/entity/") AS ?awardReceivedID)
+    
                     OPTIONAL {{
-                        ?spin_off_igdb_statement pq:P9043 ?spinOffIgdbID .
+                        ?award_statement pq:P585 ?awardReceivedDate .
+                        BIND(YEAR(?awardReceivedDate) AS ?awardReceivedYear)
                     }}
+    
+                    ?award_received_item rdfs:label ?awardReceivedName .
+                    FILTER(LANG(?awardReceivedName) = "en")
                 }}
-
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?spin_off_item rdfs:label ?spinOffName .
+                
+                UNION
+    
+                {{
+                    BIND("filmingCountry" AS ?type)
+    
+                    wd:{wiki_id} wdt:P915/wdt:P17 ?filming_country_item .
+    
+                    BIND(STRAFTER(STR(?filming_country_item), "/entity/") AS ?filmingCountryID)
+    
+                    ?filming_country_item rdfs:label ?filmingCountryName .
+                    FILTER(LANG(?filmingCountryName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("narrativeCountry" AS ?type)
+    
+                    wd:{wiki_id} wdt:P840/wdt:P17 ?narrative_country_item .
+    
+                    BIND(STRAFTER(STR(?narrative_country_item), "/entity/") AS ?narrativeCountryID)
+    
+                    ?narrative_country_item rdfs:label ?narrativeCountryName .
+                    FILTER(LANG(?narrativeCountryName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("color" AS ?type)
+                    wd:{wiki_id} wdt:P462 ?color_item .
+                    BIND(STRAFTER(STR(?color_item), "/entity/") AS ?colorID)
+    
+                    ?color_item rdfs:label ?colorName .
+                    FILTER(LANG(?colorName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("netflixID" AS ?type)
+                    wd:{wiki_id} wdt:P1874 ?netflixID .
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("timeIndex" AS ?type)
+                    wd:{wiki_id} p:P4895/psv:P4895 ?timeIndexValueNode .
+    
+                    ?timeIndexValueNode wikibase:quantityAmount ?timeIndex ;
+                                        wikibase:quantityUnit ?timeIndexUnit .
+    
+                    BIND(STRAFTER(STR(?timeIndexUnit), "/entity/") AS ?timeIndexUnitID)
+                    
+                    ?timeIndexUnit rdfs:label ?timeIndexUnitName .
+                    FILTER(LANG(?timeIndexUnitName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("filmFormat" AS ?type)
+                    wd:{wiki_id} wdt:P3803 ?film_format_item .
+                    BIND(STRAFTER(STR(?film_format_item), "/entity/") AS ?filmFormatID)
+    
+                    ?film_format_item rdfs:label ?filmFormatName .
+                    FILTER(LANG(?filmFormatName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("setInEnvironment" AS ?type)
+                    wd:{wiki_id} wdt:P8411 ?environment_item .
+                    BIND(STRAFTER(STR(?environment_item), "/entity/") AS ?environmentID)
+    
+                    ?environment_item rdfs:label ?environmentName .
+                    FILTER(LANG(?environmentName) = "en")
+                }}
+                
+                UNION
+    
+                {{
+                    BIND("setDuringRecurringEvent" AS ?type)
+                    wd:{wiki_id} wdt:P9215 ?recurring_event_item .
+                    BIND(STRAFTER(STR(?recurring_event_item), "/entity/") AS ?recurringEventID)
+    
+                    ?recurring_event_item rdfs:label ?recurringEventName .
+                    FILTER(LANG(?recurringEventName) = "en")
                 }}
             }}
-            
-            UNION
-
-            {{
-                BIND("narrativeLocation" AS ?type)
-                wd:{wiki_id} wdt:P840 ?narrative_location_item .
-                BIND(STRAFTER(STR(?narrative_location_item), "/entity/") AS ?narrativeLocationID)
-
-                # OPTIONAL {{
-                #     ?narrative_location_item wdt:P17 ?narrative_location_country_item .
-                #     BIND(STRAFTER(STR(?narrative_location_country_item), "/entity/") AS ?narrativeLocationCountryID)
-
-                #     OPTIONAL {{
-                #         ?narrative_location_country_item rdfs:label ?narrativeLocationCountryName .
-                #         FILTER(LANG(?narrativeLocationCountryName) = "en")
-                #     }}
-                # }}
-
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?narrative_location_item rdfs:label ?narrativeLocationName .
-                }}
-            }}
-            
-            UNION
-
-            {{
-                BIND("filmingLocation" AS ?type)
-                wd:{wiki_id} wdt:P915 ?filming_location_item .
-                BIND(STRAFTER(STR(?filming_location_item), "/entity/") AS ?filmingLocationID)
-            
-                # OPTIONAL {{
-                #     ?filming_location_item wdt:P17 ?filming_location_country_item .
-                #     BIND(STRAFTER(STR(?filming_location_country_item), "/entity/") AS ?filmingLocationCountryID)
-            
-                #     OPTIONAL {{
-                #         ?filming_location_country_item rdfs:label ?filmingLocationCountryName .
-                #         FILTER(LANG(?filmingLocationCountryName) = "en")
-                #     }}
-                # }}
-            
-                SERVICE wikibase:label {{
-                    bd:serviceParam wikibase:language "en,mul" .
-                    ?filming_location_item rdfs:label ?filmingLocationName .
-                }}
-            }}
-            
-            UNION
-
-            {{
-                BIND("setInPeriod" AS ?type)
-                wd:{wiki_id} wdt:P2408 ?set_in_period_item .
-                BIND(STRAFTER(STR(?set_in_period_item), "/entity/") AS ?setInPeriodID)
-
-                ?set_in_period_item rdfs:label ?setInPeriodName .
-                FILTER(LANG(?setInPeriodName) = "en")
-            }}
-            
-            UNION
-
-            {{
-                BIND("aspectRatio" AS ?type)
-                wd:{wiki_id} wdt:P2061 ?aspect_ratio_item .
-                BIND(STRAFTER(STR(?aspect_ratio_item), "/entity/") AS ?aspectRatioID)
-
-                ?aspect_ratio_item rdfs:label ?aspectRatioName .
-                FILTER(LANG(?aspectRatioName) = "en")
-            }}
-            
-            UNION
-
-            {{
-                BIND("nominatedFor" AS ?type)
-                wd:{wiki_id} p:P1411 ?nomination_statement .
-                ?nomination_statement ps:P1411 ?nominated_for_item .
-
-                BIND(STRAFTER(STR(?nominated_for_item), "/entity/") AS ?nominatedForID)
-
-                OPTIONAL {{
-                    ?nomination_statement pq:P585 ?nominatedForDate .
-                    BIND(YEAR(?nominatedForDate) AS ?nominatedForYear)
-                }}
-
-                ?nominated_for_item rdfs:label ?nominatedForName .
-                FILTER(LANG(?nominatedForName) = "en")
-            }}
-            
-            UNION
-
-            {{
-                BIND("awardReceived" AS ?type)
-                wd:{wiki_id} p:P166 ?award_statement .
-                ?award_statement ps:P166 ?award_received_item .
-
-                BIND(STRAFTER(STR(?award_received_item), "/entity/") AS ?awardReceivedID)
-
-                OPTIONAL {{
-                    ?award_statement pq:P585 ?awardReceivedDate .
-                    BIND(YEAR(?awardReceivedDate) AS ?awardReceivedYear)
-                }}
-
-                ?award_received_item rdfs:label ?awardReceivedName .
-                FILTER(LANG(?awardReceivedName) = "en")
-            }}
-            
-            UNION
-
-            {{
-                BIND("filmingCountry" AS ?type)
-
-                wd:{wiki_id} wdt:P915/wdt:P17 ?filming_country_item .
-
-                BIND(STRAFTER(STR(?filming_country_item), "/entity/") AS ?filmingCountryID)
-
-                ?filming_country_item rdfs:label ?filmingCountryName .
-                FILTER(LANG(?filmingCountryName) = "en")
-            }}
-            
-            UNION
-
-            {{
-                BIND("narrativeCountry" AS ?type)
-
-                wd:{wiki_id} wdt:P840/wdt:P17 ?narrative_country_item .
-
-                BIND(STRAFTER(STR(?narrative_country_item), "/entity/") AS ?narrativeCountryID)
-
-                ?narrative_country_item rdfs:label ?narrativeCountryName .
-                FILTER(LANG(?narrativeCountryName) = "en")
-            }}
-        }}
-    """
+        """
     
     
     
@@ -1292,6 +1373,12 @@ def get_wikidata_data(wiki_id, media_type):
             awards_received = []
             filming_countries = []
             narrative_countries = []
+            
+            colors = []
+            time_indexes = []
+            film_formats = []
+            set_in_environments = []
+            set_during_recurring_event = []
 
             for wiki_data in simplified_data:
                 wiki_data_type = wiki_data.get("type")
@@ -1353,6 +1440,10 @@ def get_wikidata_data(wiki_id, media_type):
                 
                 if wiki_data_type == 'trakt':
                     movie["trakt"] = f"https://trakt.tv/{wiki_data.get('traktID')}"
+        
+                if wiki_data_type == 'netflixID':
+                    movie["netflix"] = f"https://www.netflix.com/title/{wiki_data.get('netflixID')}"
+
         
                 if wiki_data_type == 'universe':
                     if wiki_data.get("universeName"):
@@ -1461,6 +1552,38 @@ def get_wikidata_data(wiki_id, media_type):
                         "name": wiki_data.get("narrativeCountryName"),
                         "wiki_id": wiki_data.get("narrativeCountryID"),
                     })
+
+                if wiki_data_type == "color":
+                    colors.append({
+                        "name": wiki_data.get("colorName"),
+                        "wiki_id": wiki_data.get("colorID"),
+                    })
+                if wiki_data_type == "timeIndex":
+                    if wiki_data.get("timeIndexUnitName") and wiki_data.get("timeIndex") :
+                        time_index_name = f"{wiki_data.get("timeIndex")} {wiki_data.get("timeIndexUnitName")}"
+                    elif wiki_data.get("timeIndexUnitName"):
+                        time_index_name = f"{wiki_data.get("timeIndexUnitName")}"
+                    else:
+                        time_index_name = f"{wiki_data.get("timeIndex")}"
+                    time_indexes.append({
+                        "name": time_index_name,
+                        "wiki_id": wiki_data.get("timeIndexUnitID")
+                    })
+                if wiki_data_type == "filmFormat":
+                    film_formats.append({
+                        "name": wiki_data.get("filmFormatName"),
+                        "wiki_id": wiki_data.get("filmFormatID"),
+                    })
+                if wiki_data_type == "setInEnvironment":
+                    set_in_environments.append({
+                        "name": wiki_data.get("environmentName"),
+                        "wiki_id": wiki_data.get("environmentID"),
+                    })
+                if wiki_data_type == "setDuringRecurringEvent":
+                    set_during_recurring_event.append({
+                        "name": wiki_data.get("recurringEventName"),
+                        "wiki_id": wiki_data.get("recurringEventID"),
+                    })
             if formatted_franchise:
                 movie["franchises"] = formatted_franchise
             if main_franchises:
@@ -1487,7 +1610,17 @@ def get_wikidata_data(wiki_id, media_type):
                 movie["filming_countries"] = filming_countries
             if narrative_countries:
                 movie["narrative_countries"] = narrative_countries
-                
+            if colors:
+                movie["colors"] = colors
+            if time_indexes:
+                movie["time_indexes"] = time_indexes
+            if film_formats:
+                movie["film_formats"] = film_formats
+            if set_in_environments:
+                movie["set_in_environments"] = set_in_environments
+            if set_during_recurring_event:
+                movie["set_during_recurring_event"] = set_during_recurring_event
+                     
             if movie.get('following') and (movie.get('following') or {}).get("media_type"):
                 response = requests.get(f"https://api.themoviedb.org/3/{(movie.get('following') or {}).get("media_type")}/{(movie.get('following') or {}).get("id")}?api_key={TMDB_API_KEY}")
                 data = response.json()
