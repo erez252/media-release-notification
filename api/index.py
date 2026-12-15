@@ -1554,10 +1554,11 @@ def get_wikidata_data(wiki_id, media_type):
                     })
 
                 if wiki_data_type == "color":
-                    colors.append({
-                        "name": wiki_data.get("colorName"),
-                        "wiki_id": wiki_data.get("colorID"),
-                    })
+                    if isinstance(wiki_data.get("colorName"), str):
+                        colors.append({
+                            "name": wiki_data.get("colorName").replace("-", " "),
+                            "wiki_id": wiki_data.get("colorID"),
+                        })
                 if wiki_data_type == "timeIndex":
                     if wiki_data.get("timeIndexUnitName") and wiki_data.get("timeIndex") :
                         time_index_name = f"{wiki_data.get("timeIndex")} {wiki_data.get("timeIndexUnitName")}"
