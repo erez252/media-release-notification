@@ -914,6 +914,31 @@ def get_wikidata_data(wiki_id, media_type):
             ?spinOffMovieTmdbID
             ?spinOffTvTmdbID
             ?spinOffIgdbID
+            
+            ?narrativeLocationID
+            ?narrativeLocationName
+            
+            ?filmingLocationID
+            ?filmingLocationName
+            
+            ?setInPeriodID
+            ?setInPeriodName
+
+            ?aspectRatioID
+            ?aspectRatioName
+            
+            ?nominatedForID
+            ?nominatedForName
+            ?nominatedForDate
+            ?nominatedForYear
+
+            ?awardReceivedID
+            ?awardReceivedName
+            ?awardReceivedDate
+            ?awardReceivedYear
+            
+            
+            
     
         WHERE {{
         
@@ -1085,6 +1110,98 @@ def get_wikidata_data(wiki_id, media_type):
                     ?spin_off_item rdfs:label ?spinOffName .
                 }}
             }}
+            
+            UNION
+
+            {{
+                BIND("narrativeLocation" AS ?type)
+                wd:{wiki_id} wdt:P840 ?narrative_location_item .
+                BIND(STRAFTER(STR(?narrative_location_item), "/entity/") AS ?narrativeLocationID)
+
+                SERVICE wikibase:label {{
+                    bd:serviceParam wikibase:language "en,mul" .
+                    ?narrative_location_item rdfs:label ?narrativeLocationName .
+                }}
+            }}
+            
+            UNION
+
+            {{
+                BIND("filmingLocation" AS ?type)
+                wd:{wiki_id} wdt:P915 ?filming_location_item .
+                BIND(STRAFTER(STR(?filming_location_item), "/entity/") AS ?filmingLocationID)
+
+                SERVICE wikibase:label {{
+                    bd:serviceParam wikibase:language "en,mul" .
+                    ?filming_location_item rdfs:label ?filmingLocationName .
+                }}
+            }}
+            
+            UNION
+
+            {{
+                BIND("setInPeriod" AS ?type)
+                wd:{wiki_id} wdt:P2408 ?set_in_period_item .
+                BIND(STRAFTER(STR(?set_in_period_item), "/entity/") AS ?setInPeriodID)
+
+                SERVICE wikibase:label {{
+                    bd:serviceParam wikibase:language "en,mul" .
+                    ?set_in_period_item rdfs:label ?setInPeriodName .
+                }}
+            }}
+            
+            UNION
+
+            {{
+                BIND("aspectRatio" AS ?type)
+                wd:{wiki_id} wdt:P2061 ?aspect_ratio_item .
+                BIND(STRAFTER(STR(?aspect_ratio_item), "/entity/") AS ?aspectRatioID)
+
+                SERVICE wikibase:label {{
+                    bd:serviceParam wikibase:language "en,mul" .
+                    ?aspect_ratio_item rdfs:label ?aspectRatioName .
+                }}
+            }}
+            
+            UNION
+
+            {{
+                BIND("nominatedFor" AS ?type)
+                wd:{wiki_id} p:P1411 ?nomination_statement .
+                ?nomination_statement ps:P1411 ?nominated_for_item .
+
+                BIND(STRAFTER(STR(?nominated_for_item), "/entity/") AS ?nominatedForID)
+
+                OPTIONAL {{
+                    ?nomination_statement pq:P585 ?nominatedForDate .
+                    BIND(YEAR(?nominatedForDate) AS ?nominatedForYear)
+                }}
+
+                SERVICE wikibase:label {{
+                    bd:serviceParam wikibase:language "en,mul" .
+                    ?nominated_for_item rdfs:label ?nominatedForName .
+                }}
+            }}
+            
+            UNION
+
+            {{
+                BIND("awardReceived" AS ?type)
+                wd:{wiki_id} p:P166 ?award_statement .
+                ?award_statement ps:P166 ?award_received_item .
+            
+                BIND(STRAFTER(STR(?award_received_item), "/entity/") AS ?awardReceivedID)
+            
+                OPTIONAL {{
+                    ?award_statement pq:P585 ?awardReceivedDate .
+                    BIND(YEAR(?awardReceivedDate) AS ?awardReceivedYear)
+                }}
+            
+                SERVICE wikibase:label {{
+                    bd:serviceParam wikibase:language "en,mul" .
+                    ?award_received_item rdfs:label ?awardReceivedName .
+                }}
+            }}
         }}
     """
     
@@ -1102,7 +1219,7 @@ def get_wikidata_data(wiki_id, media_type):
             "https://query-next.wikidata.org/sparql",
             data={"query": sparql_query},
             headers=wiki_headers,
-            timeout=6,
+            timeout=8,
         )
         
         if response.status_code == 200:
@@ -1118,6 +1235,13 @@ def get_wikidata_data(wiki_id, media_type):
             main_franchises = []
             based_on = []
             spin_offs = []
+            
+            narrative_locations = []
+            filming_locations = []
+            set_in_periods = []
+            aspect_ratios = []
+            nominated_for = []
+            awards_received = []
 
             for wiki_data in simplified_data:
                 wiki_data_type = wiki_data.get("type")
@@ -1237,6 +1361,46 @@ def get_wikidata_data(wiki_id, media_type):
                         spin_off_obj["id"] = wiki_data.get("spinOffIgdbID")
 
                     spin_offs.append(spin_off_obj)
+                    
+                if wiki_data_type == 'narrativeLocation':
+                    narrative_locations.append({
+                        "name": wiki_data.get("narrativeLocationName"),
+                        "wiki_id": wiki_data.get("narrativeLocationID")
+                    })
+                
+                if wiki_data_type == 'filmingLocation':
+                    filming_locations.append({
+                        "name": wiki_data.get("filmingLocationName"),
+                        "wiki_id": wiki_data.get("filmingLocationID")
+                    })
+                    
+                if wiki_data_type == 'setInPeriod':
+                    set_in_periods.append({
+                        "name": wiki_data.get("setInPeriodName"),
+                        "wiki_id": wiki_data.get("setInPeriodID")
+                    })
+                    
+                if wiki_data_type == 'aspectRatio':
+                    aspect_ratios.append({
+                        "name": wiki_data.get("aspectRatioName"),
+                        "wiki_id": wiki_data.get("aspectRatioID")
+                    })
+                    
+                if wiki_data_type == 'nominatedFor':
+                    nominated_for.append({
+                        "name": wiki_data.get("nominatedForName"),
+                        "wiki_id": wiki_data.get("nominatedForID"),
+                        "date": wiki_data.get("nominatedForDate"),
+                        "year": wiki_data.get("nominatedForYear"),
+                    })
+                
+                if wiki_data_type == 'awardReceived':
+                    awards_received.append({
+                        "name": wiki_data.get("awardReceivedName"),
+                        "wiki_id": wiki_data.get("awardReceivedID"),
+                        "date": wiki_data.get("awardReceivedDate"),
+                        "year": wiki_data.get("awardReceivedYear"),
+                    })
             if formatted_franchise:
                 movie["franchises"] = formatted_franchise
             if main_franchises:
@@ -1247,6 +1411,18 @@ def get_wikidata_data(wiki_id, media_type):
                 movie["based_on"] = based_on
             if spin_offs:
                 movie["spin_offs"] = spin_offs
+            if narrative_locations:
+                movie["narrative_locations"] = narrative_locations
+            if filming_locations:
+                movie["filming_locations"] = filming_locations
+            if set_in_periods:
+                movie["set_in_periods"] = set_in_periods
+            if aspect_ratios:
+                movie["aspect_ratios"] = aspect_ratios
+            if nominated_for:
+                movie["nominated_for"] = nominated_for
+            if awards_received:
+                movie["awards_received"] = awards_received
                 
             if movie.get('following') and (movie.get('following') or {}).get("media_type"):
                 response = requests.get(f"https://api.themoviedb.org/3/{(movie.get('following') or {}).get("media_type")}/{(movie.get('following') or {}).get("id")}?api_key={TMDB_API_KEY}")
